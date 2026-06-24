@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap');
+
+:root {
+  /* ── Accent colors: ONLY these two ── */
+  --purple:        #7C3AED;
+  --purple-mid:    #8B5CF6;
+  --purple-light:  #A78BFA;
+  --gold:          #F59E0B;
+  --gold-light:    #FCD34D;
+
+  /* ── Backgrounds ── */
+  --bg:            #09090F;
+  --bg-surface:    #111117;
+  --bg-card:       #16161E;
+  --bg-card-hover: #1C1C26;
+  --bg-elevated:   #1F1F2A;
+
+  /* ── Borders ── */
+  --border:        rgba(255,255,255,0.06);
+  --border-md:     rgba(255,255,255,0.10);
+  --border-focus:  rgba(124,58,237,0.5);
+
+  /* ── Text ── */
+  --text:          #FAFAFA;
+  --text-2:        rgba(255,255,255,0.55);
+  --text-3:        rgba(255,255,255,0.28);
+
+  /* ── Semantic ── */
+  --success:       #34D399;
+  --danger:        #F87171;
+
+  /* ── Skill palette (only used in progress / badges) ── */
+  --s-memory:      #818CF8;
+  --s-focus:       #67E8F9;
+  --s-logic:       #6EE7B7;
+  --s-reaction:    #FCA5A5;
+  --s-pattern:     #F9A8D4;
+  --s-problem:     #C4B5FD;
+  --s-creativity:  --gold-light;
+  --s-learning:    #5EEAD4;
+
+  /* ── Typography ── */
+  --font-display:  'Syne', system-ui, sans-serif;
+  --font-body:     'DM Sans', system-ui, sans-serif;
+
+  /* ── Misc ── */
+  --radius:        12px;
+  --radius-sm:     8px;
+  --radius-lg:     18px;
+  --transition:    180ms cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body { min-height: 100svh; overflow-x: hidden; }
+#root { min-height: 100svh; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+/* Focus ring */
+:focus-visible { outline: 2px solid var(--purple-mid); outline-offset: 2px; border-radius: 4px; }
