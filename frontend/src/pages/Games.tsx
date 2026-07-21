@@ -5,21 +5,22 @@ import { animations } from '@/styles/animations'
 import { SKILL_META } from '@/constants'
 import type { Game } from '@/types'
 
-interface RichGame extends Game {
+export interface RichGame extends Game {
   emoji: string
   gradFrom: string
   gradTo: string
   route?: string
 }
 
-const GAMES: RichGame[] = [
+export const GAMES: RichGame[] = [
   { id: '1', name: 'Color Pattern Master', description: 'Click numbered balls in sequence as they float around the screen. Tests memory, focus, and reaction speed.', thumbnail: '', skills: ['memory', 'focus', 'reaction', 'pattern'], difficulty: 'medium', duration: 90, isPremium: false, tags: ['featured'], emoji: '🎯', gradFrom: '#4C1D95', gradTo: '#7C3AED', route: '/play/color-pattern' },
   { id: '1b', name: 'Number Sequence', description: 'Memorise a sequence of numbers then recall them in exact order. Tests working memory and concentration.', thumbnail: '', skills: ['memory', 'focus', 'learning'], difficulty: 'easy', duration: 120, isPremium: false, tags: [], emoji: '🔢', gradFrom: '#1E3A5F', gradTo: '#2563EB', route: '/play/number-sequence' },
-  { id: '2', name: 'Memory Palace',   description: 'Remember and recreate card sequences from memory.',         thumbnail: '', skills: ['memory', 'focus'],    difficulty: 'hard',   duration: 240, isPremium: false, tags: [], emoji: '🧠', gradFrom: '#1E3A5F', gradTo: '#2563EB' },
-  { id: '3', name: 'Neural Rush',     description: 'React to stimuli and make split-second decisions.',         thumbnail: '', skills: ['reaction', 'focus'],  difficulty: 'easy',   duration: 120, isPremium: false, tags: [], emoji: '⚡', gradFrom: '#7C2D12', gradTo: '#EA580C' },
+  { id: '1c', name: 'Number Recall', description: 'Numbers appear three at a time — memorise each group, then type the whole sequence back. Mistakes never end the game.', thumbnail: '', skills: ['memory', 'focus'], difficulty: 'medium', duration: 90, isPremium: false, tags: [], emoji: '🧮', gradFrom: '#064E3B', gradTo: '#059669', route: '/play/number-recall' },
+  { id: '2', name: 'Memory Palace',   description: 'Remember and recreate card sequences from memory.',         thumbnail: '', skills: ['memory', 'focus'],    difficulty: 'hard',   duration: 240, isPremium: false, tags: [], emoji: '🧠', gradFrom: '#1E3A5F', gradTo: '#2563EB', route: '/play/memory-palace' },
+  { id: '3', name: 'Neural Rush',     description: 'React to stimuli and make split-second decisions.',         thumbnail: '', skills: ['reaction', 'focus'],  difficulty: 'easy',   duration: 120, isPremium: false, tags: [], emoji: '⚡', gradFrom: '#7C2D12', gradTo: '#EA580C', route: '/play/neural-rush' },
   { id: '4', name: 'Quantum Logic',   description: 'Solve advanced logic puzzles designed by neuroscientists.',thumbnail: '', skills: ['logic', 'problem'],   difficulty: 'expert', duration: 600, isPremium: true,  tags: [], emoji: '🌌', gradFrom: '#312E81', gradTo: '#6D28D9' },
-  { id: '5', name: 'Word Weave',      description: 'Form words from scrambled letters as fast as you can.',    thumbnail: '', skills: ['creativity', 'learning'], difficulty: 'easy', duration: 120, isPremium: false, tags: [], emoji: '💬', gradFrom: '#064E3B', gradTo: '#059669' },
-  { id: '6', name: 'Focus Flow',      description: 'Track moving targets and maintain deep concentration.',     thumbnail: '', skills: ['focus', 'reaction'],  difficulty: 'medium', duration: 180, isPremium: false, tags: [], emoji: '🎯', gradFrom: '#1C1917', gradTo: '#44403C' },
+  { id: '5', name: 'Word Weave',      description: 'Form words from scrambled letters as fast as you can.',    thumbnail: '', skills: ['creativity', 'learning'], difficulty: 'easy', duration: 120, isPremium: false, tags: [], emoji: '💬', gradFrom: '#064E3B', gradTo: '#059669', route: '/play/word-weave' },
+  { id: '6', name: 'Focus Flow',      description: 'Track moving targets and maintain deep concentration.',     thumbnail: '', skills: ['focus', 'reaction'],  difficulty: 'medium', duration: 180, isPremium: false, tags: [], emoji: '🎯', gradFrom: '#1C1917', gradTo: '#44403C', route: '/play/focus-flow' },
 ]
 
 const DIFF_COLOR: Record<string, string> = { easy: '#34D399', medium: '#F59E0B', hard: '#FB923C', expert: '#F87171' }

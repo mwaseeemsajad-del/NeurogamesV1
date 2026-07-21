@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { MainLayout } from '@/layouts/MainLayout'
 import { ROUTES } from '@/constants'
+import { useAppStore } from '@/store/useAppStore'
 
+const Login          = lazy(() => import('@/pages/Login'))
 const Dashboard      = lazy(() => import('@/pages/Dashboard'))
 const Games          = lazy(() => import('@/pages/Games'))
 const Profile        = lazy(() => import('@/pages/Profile'))
@@ -15,6 +17,11 @@ const Social         = lazy(() => import('@/pages/Social'))
 const AiCoach        = lazy(() => import('@/pages/AiCoach'))
 const ColorPattern   = lazy(() => import('@/features/games/color-pattern/ColorPatternGame'))
 const NumberSequence = lazy(() => import('@/features/games/number-sequence/NumberSequenceGame'))
+const NumberRecall   = lazy(() => import('@/features/games/number-recall/NumberRecallGame'))
+const MemoryPalace   = lazy(() => import('@/features/games/memory-palace/MemoryPalaceGame'))
+const NeuralRush     = lazy(() => import('@/features/games/neural-rush/NeuralRushGame'))
+const WordWeave      = lazy(() => import('@/features/games/word-weave/WordWeaveGame'))
+const FocusFlow      = lazy(() => import('@/features/games/focus-flow/FocusFlowGame'))
 
 function PageLoader() {
   return (
@@ -30,12 +37,27 @@ function PageLoader() {
   )
 }
 
+/** Gate: no local profile → login screen. */
+function RequireUser() {
+  const user = useAppStore(s => s.user)
+  if (!user) return <Navigate to="/login" replace />
+  return <Outlet />
+}
+
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/login" element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><Login /></Suspense>} />
+
+      <Route element={<RequireUser />}>
       {/* ── Fullscreen game routes (no sidebar) ── */}
       <Route path="/play/color-pattern"    element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><ColorPattern /></Suspense>} />
       <Route path="/play/number-sequence"  element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><NumberSequence /></Suspense>} />
+      <Route path="/play/number-recall"    element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><NumberRecall /></Suspense>} />
+      <Route path="/play/memory-palace"    element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><MemoryPalace /></Suspense>} />
+      <Route path="/play/neural-rush"      element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><NeuralRush /></Suspense>} />
+      <Route path="/play/word-weave"       element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><WordWeave /></Suspense>} />
+      <Route path="/play/focus-flow"       element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><FocusFlow /></Suspense>} />
 
       {/* ── Main app (with sidebar) ── */}
       <Route path="/" element={<MainLayout />}>
@@ -50,6 +72,7 @@ export function AppRoutes() {
         <Route path={ROUTES.SUBSCRIPTION}  element={<Suspense fallback={<PageLoader />}><Subscription /></Suspense>} />
         <Route path={ROUTES.SOCIAL}        element={<Suspense fallback={<PageLoader />}><Social /></Suspense>} />
         <Route path={ROUTES.AI_COACH}      element={<Suspense fallback={<PageLoader />}><AiCoach /></Suspense>} />
+      </Route>
       </Route>
     </Routes>
   )

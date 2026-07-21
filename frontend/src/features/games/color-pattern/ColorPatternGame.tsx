@@ -8,6 +8,7 @@ import { PauseOverlay } from './components/PauseOverlay'
 import { EndScreen } from './components/EndScreen'
 import type { BallData, Difficulty, GamePhase, GameScore } from './types'
 import { BALL_GRADIENTS, DIFFICULTY_CONFIGS } from './types'
+import { saveSession } from '@/services/gameStorage'
 
 const BASE_SPEED = 130 // px/s at 1x
 
@@ -151,8 +152,22 @@ export default function ColorPatternGame() {
     if (timerRef.current) clearInterval(timerRef.current)
     phaseRef.current = 'ended'
     const timeUsed = Math.round((Date.now() - startTimeRef.current) / 1000)
-    scoreRef.current = { ...scoreRef.current, timeUsed }
-    setScore({ ...scoreRef.current, timeUsed })
+    const finalScore = { ...scoreRef.current, timeUsed }
+    scoreRef.current = finalScore
+    setScore(finalScore)
+    const cfg = DIFFICULTY_CONFIGS[diffRef.current]
+    const total = cfg.ballCount
+    const accuracy = total > 0 ? Math.round((finalScore.correct / total) * 100) : 0
+    saveSession({
+      gameId: 'color-pattern',
+      gameName: 'Color Pattern Master',
+      score: finalScore.correct * 10 + finalScore.maxCombo * 2,
+      xpEarned: Math.round(finalScore.xpEarned * cfg.xpMultiplier),
+      accuracy,
+      difficulty: diffRef.current,
+      timestamp: Date.now(),
+      skills: ['memory', 'focus', 'reaction', 'pattern'],
+    })
     setPhase('ended')
   }, [])
 
@@ -277,7 +292,7 @@ export default function ColorPatternGame() {
         <video
           src={videoUrl}
           autoPlay muted loop playsInline
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.35 }}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.35 }}
         />
       )}
       {/* Dark overlay */}

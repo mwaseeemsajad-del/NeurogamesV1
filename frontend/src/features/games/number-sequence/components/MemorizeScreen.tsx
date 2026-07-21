@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Difficulty } from '../types'
 import { DIFFICULTY_CONFIGS } from '../types'
@@ -9,18 +9,23 @@ interface Props {
   round: number
   totalRounds: number
   videoUrl: string | null
+  paused: boolean
   onDone: () => void
 }
 
-export function MemorizeScreen({ sequence, difficulty, round, totalRounds, videoUrl, onDone }: Props) {
+export function MemorizeScreen({ sequence, difficulty, round, totalRounds, videoUrl, paused, onDone }: Props) {
   const cfg = DIFFICULTY_CONFIGS[difficulty]
   const [timeLeft, setTimeLeft] = useState(cfg.memorizeTime)
   const [revealIndex, setRevealIndex] = useState(-1)
+  const pausedRef = useRef(paused)
+
+  useEffect(() => { pausedRef.current = paused }, [paused])
 
   useEffect(() => {
     let i = 0
     const delay = Math.min(350, (cfg.memorizeTime * 1000 * 0.55) / sequence.length)
     const iv = setInterval(() => {
+      if (pausedRef.current) return
       setRevealIndex(i)
       i++
       if (i >= sequence.length) clearInterval(iv)
@@ -30,6 +35,7 @@ export function MemorizeScreen({ sequence, difficulty, round, totalRounds, video
 
   useEffect(() => {
     const iv = setInterval(() => {
+      if (pausedRef.current) return
       setTimeLeft(t => {
         if (t <= 1) { clearInterval(iv); onDone(); return 0 }
         return t - 1
@@ -42,15 +48,14 @@ export function MemorizeScreen({ sequence, difficulty, round, totalRounds, video
   const timerColor = pct > 0.5 ? '#34D399' : pct > 0.25 ? '#F59E0B' : '#F87171'
 
   return (
-    <div style={{ position: 'relative', minHeight: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '40px', padding: '24px', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', width: '100vw', height: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '40px', padding: '24px', overflow: 'hidden', background: '#09090F' }}>
       {/* Video bg */}
       {videoUrl && (
         <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.3 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.72)' }} />
+          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
         </>
       )}
-      {!videoUrl && <div style={{ position: 'absolute', inset: 0, background: '#09090F' }} />}
 
       {/* Top bar */}
       <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>

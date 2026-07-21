@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -6,6 +6,8 @@ import {
   Settings, Users, Bot, Crown, ChevronLeft, Zap, Brain,
 } from 'lucide-react'
 import { ROUTES } from '@/constants'
+import { useAppStore } from '@/store/useAppStore'
+import { computeStats } from '@/services/statsEngine'
 
 const NAV_MAIN = [
   { icon: LayoutDashboard, label: 'Dashboard',   path: ROUTES.DASHBOARD },
@@ -121,6 +123,9 @@ function NavItem({
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
+  const sessionsVersion = useAppStore(s => s.sessionsVersion)
+  const stats = useMemo(() => computeStats(), [sessionsVersion])
+  const xpPct = Math.round((stats.xpIntoLevel / stats.xpForLevel) * 100)
 
   return (
     <motion.aside
@@ -226,13 +231,13 @@ export function Sidebar() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
               <Zap size={11} color="var(--purple-light)" />
-              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>Level 12</span>
-              <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--text-3)' }}>4,200 / 5,000</span>
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>Level {stats.level}</span>
+              <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--text-3)' }}>{stats.xpIntoLevel.toLocaleString()} / {stats.xpForLevel.toLocaleString()}</span>
             </div>
             <div style={{ height: '5px', background: 'rgba(255,255,255,0.07)', borderRadius: '99px', overflow: 'hidden' }}>
               <motion.div
                 initial={{ width: 0 }}
-                animate={{ width: '84%' }}
+                animate={{ width: `${xpPct}%` }}
                 transition={{ duration: 1, delay: 0.5, ease: 'easeOut' }}
                 style={{
                   height: '100%',

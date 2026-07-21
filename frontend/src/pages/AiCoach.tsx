@@ -1,25 +1,39 @@
+import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { Bot, Brain, TrendingUp, Target, Zap, ChevronRight, Lock } from 'lucide-react'
 import { animations } from '@/styles/animations'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '@/constants'
+import { useAppStore } from '@/store/useAppStore'
+import { computeStats, computeSkills } from '@/services/statsEngine'
+import { getDailyActivity } from '@/services/gameStorage'
 
+// example plan shown behind the Pro lock — clearly a preview, not user data
 const PLAN = [
-  { time: '08:00', game: 'Color Pattern Master', skill: 'Memory',  duration: '3 min', done: true,  color: '#818CF8' },
-  { time: '08:05', game: 'Number Sequence',       skill: 'Focus',   duration: '4 min', done: true,  color: '#67E8F9' },
-  { time: '12:00', game: 'Neural Rush',           skill: 'Reaction',duration: '3 min', done: false, color: '#FCA5A5' },
-  { time: '20:00', game: 'Focus Flow',            skill: 'Focus',   duration: '5 min', done: false, color: '#67E8F9' },
-]
-
-const INSIGHTS = [
-  { label: 'Strongest skill',    value: 'Memory',    sub: 'Top 12% globally',   color: '#818CF8', icon: Brain  },
-  { label: 'Needs work',         value: 'Reaction',  sub: '23% below average',  color: '#FCA5A5', icon: Target },
-  { label: 'Focus score today',  value: '87 / 100',  sub: '+4 from yesterday',  color: '#67E8F9', icon: Zap    },
-  { label: 'Training streak',    value: '14 days',   sub: 'Personal best!',     color: '#FCD34D', icon: TrendingUp },
+  { time: '08:00', game: 'Color Pattern Master', skill: 'Memory',  duration: '3 min', color: '#818CF8' },
+  { time: '08:05', game: 'Number Sequence',       skill: 'Focus',   duration: '4 min', color: '#67E8F9' },
+  { time: '12:00', game: 'Neural Rush',           skill: 'Reaction',duration: '3 min', color: '#FCA5A5' },
+  { time: '20:00', game: 'Focus Flow',            skill: 'Focus',   duration: '5 min', color: '#67E8F9' },
 ]
 
 export default function AiCoach() {
   const navigate = useNavigate()
+  const sessionsVersion = useAppStore(s => s.sessionsVersion)
+  const stats = useMemo(() => computeStats(), [sessionsVersion])
+  const skills = useMemo(() => computeSkills(), [sessionsVersion])
+  const week = useMemo(() => getDailyActivity(7), [sessionsVersion])
+  const maxWeekXp = Math.max(...week.map(d => d.xp), 1)
+
+  const trained = skills.filter(s => s.xp > 0)
+  const strongest = trained.length ? trained.reduce((a, b) => (b.xp > a.xp ? b : a)) : null
+  const weakest = trained.length > 1 ? trained.reduce((a, b) => (b.xp < a.xp ? b : a)) : null
+
+  const INSIGHTS = [
+    { label: 'Strongest skill', value: strongest?.name ?? '—', sub: strongest ? `${strongest.xp.toLocaleString()} XP earned` : 'Play games to find out', color: strongest?.color ?? '#818CF8', icon: Brain },
+    { label: 'Needs work',      value: weakest?.name ?? '—',   sub: weakest ? `${weakest.xp.toLocaleString()} XP earned` : 'Not enough data yet',   color: weakest?.color ?? '#FCA5A5',   icon: Target },
+    { label: 'XP today',        value: `${stats.todayXp}`,      sub: `${stats.todaySessions} session${stats.todaySessions !== 1 ? 's' : ''} today`, color: '#67E8F9', icon: Zap },
+    { label: 'Training streak', value: `${stats.currentStreak} day${stats.currentStreak !== 1 ? 's' : ''}`, sub: `Best: ${stats.bestStreak} days`, color: '#FCD34D', icon: TrendingUp },
+  ]
 
   return (
     <motion.div
@@ -85,25 +99,19 @@ export default function AiCoach() {
       <motion.div variants={animations.slideUp} style={{ borderRadius: '18px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden' }}>
         <div style={{ padding: '18px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Brain size={15} color="#A78BFA" />
-          <p style={{ fontSize: '13px', fontWeight: 700, color: '#FAFAFA' }}>Today's Training Plan</p>
-          <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgba(255,255,255,0.3)' }}>2 / 4 complete</span>
-          <div style={{ position: 'relative' }}>
-            <Lock size={13} color="rgba(255,255,255,0.2)" />
-          </div>
+          <p style={{ fontSize: '13px', fontWeight: 700, color: '#FAFAFA' }}>Example Training Plan</p>
+          <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'rgba(255,255,255,0.25)' }}>
+            <Lock size={11} /> Unlocks with Pro
+          </span>
         </div>
         {PLAN.map((item, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 20px', borderBottom: i < PLAN.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none', opacity: item.done ? 0.5 : 1 }}>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 20px', borderBottom: i < PLAN.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none', opacity: 0.55 }}>
             <span style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.28)', width: '42px', flexShrink: 0 }}>{item.time}</span>
-            <div style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, background: item.done ? '#34D399' : item.color, boxShadow: item.done ? '0 0 6px #34D39970' : `0 0 6px ${item.color}70` }} />
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, background: item.color, boxShadow: `0 0 6px ${item.color}70` }} />
             <div style={{ flex: 1 }}>
-              <p style={{ fontSize: '13px', fontWeight: 600, color: item.done ? 'rgba(255,255,255,0.4)' : '#FAFAFA', textDecoration: item.done ? 'line-through' : 'none' }}>{item.game}</p>
+              <p style={{ fontSize: '13px', fontWeight: 600, color: '#FAFAFA' }}>{item.game}</p>
               <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginTop: '2px' }}>Focus: {item.skill} · {item.duration}</p>
             </div>
-            {!item.done && (
-              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} style={{ padding: '6px 14px', borderRadius: '8px', fontSize: '11px', fontWeight: 700, color: item.color, background: `${item.color}15`, border: `1px solid ${item.color}25`, cursor: 'pointer' }}>
-                Play
-              </motion.button>
-            )}
           </div>
         ))}
       </motion.div>
@@ -118,22 +126,24 @@ export default function AiCoach() {
           </span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' }}>
-          {['M','T','W','T','F','S','S'].map((d, i) => {
-            const h = [65, 80, 72, 90, 55, 88, 0][i]
+          {week.map(d => {
+            const h = d.xp > 0 ? Math.max(8, (d.xp / maxWeekXp) * 100) : 0
             return (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+              <div key={d.date} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }} title={`${d.xp} XP`}>
                 <div style={{ width: '100%', height: '80px', borderRadius: '6px', background: 'rgba(255,255,255,0.04)', position: 'relative', overflow: 'hidden' }}>
                   {h > 0 && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: `${h}%`, background: `linear-gradient(to top, #7C3AED, #A78BFA)`, borderRadius: '6px', opacity: 0.7 }} />}
                 </div>
-                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', fontWeight: 600 }}>{d}</span>
+                <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.25)', fontWeight: 600 }}>{d.label.slice(0, 2)}</span>
               </div>
             )
           })}
         </div>
         <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '10px', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.15)' }}>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
-            <span style={{ color: '#A78BFA', fontWeight: 700 }}>AI insight: </span>
-            Your focus peaks on Thursdays. Schedule your hardest games mid-week for best results. Reaction time has improved 18% over 14 days.
+            <span style={{ color: '#A78BFA', fontWeight: 700 }}>This week: </span>
+            {stats.weekXp > 0
+              ? `${stats.weekXp.toLocaleString()} XP earned across ${stats.gamesPlayed > 0 ? 'your sessions' : 'no sessions'}. Personalised AI insights unlock with Pro.`
+              : 'No sessions in the last 7 days. Play a few games and this chart fills with your real activity.'}
           </p>
         </div>
       </motion.div>

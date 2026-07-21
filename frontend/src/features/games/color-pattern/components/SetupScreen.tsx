@@ -150,7 +150,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
                 <video
                   src={videoUrl}
                   autoPlay muted loop playsInline
-                  style={{ width: '100%', height: '160px', objectFit: 'cover', display: 'block' }}
+                  style={{ width: '100%', height: '160px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
                 />
                 <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)' }} />
                 <div style={{ position: 'absolute', bottom: '10px', left: '12px', right: '40px' }}>

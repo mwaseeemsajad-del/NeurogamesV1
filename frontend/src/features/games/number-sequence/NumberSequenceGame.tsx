@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { SetupScreen } from './components/SetupScreen'
 import { MemorizeScreen } from './components/MemorizeScreen'
 import { RecallScreen } from './components/RecallScreen'
 import { FeedbackScreen } from './components/FeedbackScreen'
 import { EndScreen } from './components/EndScreen'
+import { PauseButton, PauseOverlay } from '../shared/PauseOverlay'
 import type { Difficulty, GamePhase, GameScore, RoundResult } from './types'
 import { DIFFICULTY_CONFIGS, EMPTY_SCORE, MAX_WRONG, getSequenceLength } from './types'
 import { saveSession } from '@/services/gameStorage'
@@ -21,6 +23,7 @@ function makeSequence(length: number, max: number): number[] {
 export default function NumberSequenceGame() {
   const navigate = useNavigate()
   const [phase, setPhase] = useState<GamePhase>('setup')
+  const [paused, setPaused] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty>('medium')
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [round, setRound] = useState(1)
@@ -47,6 +50,7 @@ export default function NumberSequenceGame() {
     setScore(EMPTY_SCORE)
     scoreRef.current = EMPTY_SCORE
     setRound(1)
+    setPaused(false)
     startRound(diff, 1)
   }, [startRound])
 
@@ -121,36 +125,53 @@ export default function NumberSequenceGame() {
     handleStart(difficulty, videoUrl)
   }, [difficulty, videoUrl, handleStart])
 
-  // Esc to exit
+  // Esc pauses mid-game, exits otherwise
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') navigate('/games') }
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if ((phase === 'memorize' || phase === 'recall') && !paused) setPaused(true)
+      else navigate('/games')
+    }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [navigate])
+  }, [navigate, phase, paused])
 
   if (phase === 'setup') return <SetupScreen onStart={handleStart} />
 
-  if (phase === 'memorize') return (
-    <MemorizeScreen
-      sequence={sequence}
-      difficulty={difficulty}
-      round={round}
-      totalRounds={cfg.rounds}
-      videoUrl={videoUrl}
-      onDone={handleMemorizeDone}
-    />
-  )
-
-  if (phase === 'recall') return (
-    <RecallScreen
-      sequence={sequence}
-      difficulty={difficulty}
-      round={round}
-      totalRounds={cfg.rounds}
-      wrongCount={score.wrongCount}
-      videoUrl={videoUrl}
-      onSubmit={handleSubmit}
-    />
+  if (phase === 'memorize' || phase === 'recall') return (
+    <div style={{ position: 'relative' }}>
+      {phase === 'memorize' ? (
+        <MemorizeScreen
+          sequence={sequence}
+          difficulty={difficulty}
+          round={round}
+          totalRounds={cfg.rounds}
+          videoUrl={videoUrl}
+          paused={paused}
+          onDone={handleMemorizeDone}
+        />
+      ) : (
+        <RecallScreen
+          sequence={sequence}
+          difficulty={difficulty}
+          round={round}
+          totalRounds={cfg.rounds}
+          wrongCount={score.wrongCount}
+          videoUrl={videoUrl}
+          onSubmit={handleSubmit}
+        />
+      )}
+      {!paused && <PauseButton onClick={() => setPaused(true)} />}
+      <AnimatePresence>
+        {paused && (
+          <PauseOverlay
+            onResume={() => setPaused(false)}
+            onRestart={() => handleStart(difficulty, videoUrl)}
+            onExit={() => navigate('/games')}
+          />
+        )}
+      </AnimatePresence>
+    </div>
   )
 
   if (phase === 'feedback' && lastResult) return (
