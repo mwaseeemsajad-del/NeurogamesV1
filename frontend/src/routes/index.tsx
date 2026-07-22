@@ -22,6 +22,7 @@ const MemoryPalace   = lazy(() => import('@/features/games/memory-palace/MemoryP
 const NeuralRush     = lazy(() => import('@/features/games/neural-rush/NeuralRushGame'))
 const WordWeave      = lazy(() => import('@/features/games/word-weave/WordWeaveGame'))
 const FocusFlow      = lazy(() => import('@/features/games/focus-flow/FocusFlowGame'))
+const ColorSequence  = lazy(() => import('@/features/games/color-sequence/ColorSequenceGame'))
 
 function PageLoader() {
   return (
@@ -58,6 +59,7 @@ export function AppRoutes() {
       <Route path="/play/neural-rush"      element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><NeuralRush /></Suspense>} />
       <Route path="/play/word-weave"       element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><WordWeave /></Suspense>} />
       <Route path="/play/focus-flow"       element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><FocusFlow /></Suspense>} />
+      <Route path="/play/color-sequence"   element={<Suspense fallback={<div style={{ background: '#09090F', minHeight: '100svh' }} />}><ColorSequence /></Suspense>} />
 
       {/* ── Main app (with sidebar) ── */}
       <Route path="/" element={<MainLayout />}>
