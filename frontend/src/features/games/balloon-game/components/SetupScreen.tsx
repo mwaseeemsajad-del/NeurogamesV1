@@ -104,9 +104,11 @@ export function SetupScreen({ onStart }: Props) {
             <h1 style={{ fontSize: '2rem', fontWeight: 900, color: '#FAFAFA', fontFamily: 'var(--font-display)', letterSpacing: '-0.03em', marginBottom: '6px' }}>
               Balloon Game
             </h1>
-            <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.4)', maxWidth: '400px' }}>
+            <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'rgba(255,255,255,0.4)', maxWidth: '420px' }}>
               Balloons drift up the screen in red, blue and green. The bar at the bottom names one colour — pop only that
               colour. The wanted colour swaps every {Math.round(DEFAULT_SWITCH_MS / 1000)} seconds, so keep watching it.
+              A wanted balloon that reaches the line near the top goes see-through and drifts away — nothing is lost but
+              the points you could have had.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -237,7 +239,7 @@ export function SetupScreen({ onStart }: Props) {
         </motion.div>
 
         <motion.p variants={animations.fadeIn} style={{ textAlign: 'center', fontSize: '11px', color: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <Gauge size={11} /> +10 per correct pop · −5 for a wrong colour · escaped targets count as misses
+          <Gauge size={11} /> +10 per correct pop · −5 for a wrong colour · letting one slip past costs nothing
           <span style={{ opacity: 0.6 }}>·</span>
           <Clock size={11} /> Esc to pause
         </motion.p>

@@ -114,6 +114,9 @@ export interface Balloon {
   swayAmp: number
   swayFreq: number
   swayPhase: number
+  state: BalloonState
+  /** line already evaluated — the colour wanted at that instant is what counted */
+  crossed: boolean
   popped: boolean
   /** timestamp of the pop, so the burst can finish before removal */
   poppedAt: number
@@ -122,6 +125,19 @@ export interface Balloon {
 export const BALLOON_ASPECT = 1.22
 /** how far past the top edge a balloon travels before it counts as escaped */
 export const ESCAPE_MARGIN = 12
+
+/**
+ * A thin blurred line 100px down from the top, tinted to the colour currently
+ * being hunted. Purely a signal: a balloon of that colour crossing it fades out
+ * on the way up, so you can see at a glance what got away. No score attached —
+ * the only cost of letting one go is the points you didn't take.
+ */
+export const DEADLINE_Y = 100
+
+/** ms the fade takes once a wanted balloon crosses the line */
+export const FADE_MS = 700
+
+export type BalloonState = 'rising' | 'fading'
 
 let nextId = 1
 export function resetBalloonIds(): void {
@@ -144,6 +160,8 @@ export function makeBalloon(cfg: GameConfig, arenaW: number, arenaH: number): Ba
     swayAmp,
     swayFreq: 0.4 + Math.random() * 0.5,
     swayPhase: Math.random() * Math.PI * 2,
+    state: 'rising',
+    crossed: false,
     popped: false,
     poppedAt: 0,
   }
@@ -162,16 +180,18 @@ export interface GameScore {
   popped: number
   /** balloons popped that were the wrong colour */
   wrongColor: number
-  /** target-colour balloons that floated off the top */
-  missed: number
+  /**
+   * Wanted balloons that crossed the line and faded out. Shown at the end as
+   * feedback only — it costs no points, no combo, and is not in accuracy.
+   */
+  gotAway: number
   points: number
   combo: number
   maxCombo: number
-  xpEarned: number
 }
 
 export const EMPTY_SCORE: GameScore = {
-  popped: 0, wrongColor: 0, missed: 0, points: 0, combo: 0, maxCombo: 0, xpEarned: 0,
+  popped: 0, wrongColor: 0, gotAway: 0, points: 0, combo: 0, maxCombo: 0,
 }
 
 /** Points for one correct pop, including the combo bonus once the streak is hot. */
@@ -180,10 +200,12 @@ export function popValue(comboAfterPop: number): number {
   return POINTS_PER_POP + bonus
 }
 
+/** Share of your clicks that hit the wanted colour. Balloons you never clicked
+ *  don't enter into it — letting one go costs nothing but the points forgone. */
 export function computeAccuracy(score: GameScore): number {
-  const attempts = score.popped + score.wrongColor + score.missed
-  if (attempts === 0) return 0
-  return Math.round((score.popped / attempts) * 100)
+  const clicks = score.popped + score.wrongColor
+  if (clicks === 0) return 0
+  return Math.round((score.popped / clicks) * 100)
 }
 
 export function computeXp(score: GameScore, difficulty: Difficulty): number {
