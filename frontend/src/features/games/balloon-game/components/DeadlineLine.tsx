@@ -28,15 +28,26 @@ export function DeadlineLine({ colorId }: Props) {
           transition: 'background 420ms ease',
         }}
       />
+      {/* dark under-stroke: a player's video plays at full strength behind
+          this, and a lone tinted hairline vanishes over bright footage */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 0, right: 0, top: '-1px',
+          height: '3px',
+          background: 'linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(6,6,12,0.75) 16%, rgba(6,6,12,0.75) 84%, rgba(0,0,0,0) 100%)',
+          filter: 'blur(1.5px)',
+        }}
+      />
       <div
         style={{
           position: 'absolute',
           left: 0, right: 0, top: 0,
           height: '1px',
           background: `linear-gradient(90deg, rgba(0,0,0,0) 0%, ${c.hex} 18%, ${c.hex} 82%, rgba(0,0,0,0) 100%)`,
-          opacity: 0.62,
-          filter: 'blur(1.2px)',
-          transition: 'background 420ms ease',
+          filter: 'blur(0.6px)',
+          boxShadow: `0 0 6px ${c.hex}`,
+          transition: 'background 420ms ease, box-shadow 420ms ease',
         }}
       />
     </div>

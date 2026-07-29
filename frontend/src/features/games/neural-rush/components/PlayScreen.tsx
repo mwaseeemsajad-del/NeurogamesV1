@@ -6,6 +6,7 @@ import {
   DIFFICULTY_CONFIGS, DELAY_MIN_MS, DELAY_MAX_MS, FEEDBACK_MS,
   FALSE_ALARM_PENALTY, STIM_COLORS, hitPoints, pickStimulus, getAvgMs,
 } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 type Stage = 'waiting' | 'stimulus' | 'feedback'
 
@@ -27,7 +28,7 @@ interface Props {
 const DIFF_COLOR: Record<Difficulty, string> = { easy: '#34D399', medium: '#F59E0B', hard: '#F87171' }
 const TONE_COLOR: Record<Feedback['tone'], string> = { success: '#34D399', error: '#F87171', neutral: 'rgba(255,255,255,0.45)' }
 
-const LABEL_STYLE: React.CSSProperties = { fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.35)', marginBottom: '2px' }
+const LABEL_STYLE: React.CSSProperties = { fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.55)', marginBottom: '2px' }
 const VALUE_STYLE: React.CSSProperties = { fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-display)', lineHeight: 1 }
 const DIVIDER_STYLE: React.CSSProperties = { width: '1px', height: '32px', background: 'rgba(255,255,255,0.1)' }
 
@@ -195,12 +196,7 @@ export function PlayScreen({ difficulty, videoUrl, paused, score, onTrialResult,
       style={{ position: 'relative', width: '100vw', height: '100svh', overflow: 'hidden', background: '#09090F', cursor: 'pointer', userSelect: 'none' }}
     >
       {/* Video bg */}
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* HUD */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'linear-gradient(to bottom, rgba(9,9,15,0.9), transparent)' }}>
@@ -242,7 +238,7 @@ export function PlayScreen({ difficulty, videoUrl, paused, score, onTrialResult,
       {/* Stimulus zone */}
       <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {stage === 'waiting' && (
-          <span style={{ fontSize: '40px', fontWeight: 300, color: 'rgba(255,255,255,0.12)', fontFamily: 'var(--font-display)' }}>+</span>
+          <span style={{ fontSize: '40px', fontWeight: 300, color: 'rgba(255,255,255,0.55)', fontFamily: 'var(--font-display)' }}>+</span>
         )}
 
         <AnimatePresence>
@@ -275,7 +271,7 @@ export function PlayScreen({ difficulty, videoUrl, paused, score, onTrialResult,
                 {feedback.title}
               </p>
               {feedback.detail && (
-                <p style={{ marginTop: '8px', fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.4)' }}>{feedback.detail}</p>
+                <p style={{ marginTop: '8px', fontSize: '13px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>{feedback.detail}</p>
               )}
             </motion.div>
           )}
@@ -284,11 +280,11 @@ export function PlayScreen({ difficulty, videoUrl, paused, score, onTrialResult,
 
       {/* Rule reminder */}
       <div style={{ position: 'absolute', bottom: '24px', left: '50%', transform: 'translateX(-50%)', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '99px', color: 'rgba(255,255,255,0.5)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(8px)', whiteSpace: 'nowrap' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontWeight: 600, padding: '6px 14px', borderRadius: '99px', color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(8px)', whiteSpace: 'nowrap' }}>
           <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: STIM_COLORS.green, boxShadow: `0 0 8px ${STIM_COLORS.green}`, flexShrink: 0 }} />
           {cfg.rule}
         </span>
-        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.18)' }}>Click anywhere or press Space</span>
+        <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.55)' }}>Click anywhere or press Space</span>
       </div>
     </div>
   )

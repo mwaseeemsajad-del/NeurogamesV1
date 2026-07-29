@@ -8,6 +8,7 @@ import { PauseOverlay } from './components/PauseOverlay'
 import { EndScreen } from './components/EndScreen'
 import type { BallData, Difficulty, GamePhase, GameScore } from './types'
 import { BALL_GRADIENTS, DIFFICULTY_CONFIGS } from './types'
+import { VideoBackdrop } from '../shared/VideoBackdrop'
 import { saveSession } from '@/services/gameStorage'
 
 const BASE_SPEED = 130 // px/s at 1x
@@ -287,16 +288,8 @@ export default function ColorPatternGame() {
       ref={containerRef}
       style={{ position: 'relative', width: '100vw', height: '100svh', overflow: 'hidden', background: '#09090F', userSelect: 'none' }}
     >
-      {/* Video background */}
-      {videoUrl && (
-        <video
-          src={videoUrl}
-          autoPlay muted loop playsInline
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.35 }}
-        />
-      )}
-      {/* Dark overlay */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.65)', zIndex: 1 }} />
+      <VideoBackdrop src={videoUrl} />
+      {!videoUrl && <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.65)', zIndex: 1 }} />}
 
       {/* Wrong click flash */}
       <AnimatePresence>

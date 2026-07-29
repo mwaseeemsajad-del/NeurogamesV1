@@ -11,6 +11,7 @@ import { getRecentSessions, getDailyActivity } from '@/services/gameStorage'
 import { getDailyChallenges } from '@/services/dailyChallenges'
 import { getAchievements } from '@/services/achievements'
 import { GAMES } from '@/pages/Games'
+import { GAME_GLYPHS } from '@/components/icons/GameGlyphs'
 import { ROUTES } from '@/constants'
 
 function formatRelativeTime(ts: number): string {
@@ -352,7 +353,9 @@ export default function Dashboard() {
           variants={animations.staggerContainer}
           style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}
         >
-          {recommended.map(g => (
+          {recommended.map(g => {
+            const Glyph = GAME_GLYPHS[g.id]
+            return (
             <motion.button
               key={g.id}
               variants={animations.staggerItem}
@@ -364,8 +367,17 @@ export default function Dashboard() {
                 background: 'var(--bg-card)', border: '1px solid var(--border-md)', padding: 0,
               }}
             >
-              <div style={{ height: '90px', background: `linear-gradient(145deg, ${g.gradFrom}, ${g.gradTo})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '38px' }}>
-                {g.emoji}
+              <div style={{
+                height: '90px', position: 'relative',
+                background: `linear-gradient(165deg, ${g.gradFrom} 0%, #0A0A11 88%)`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'rgba(255,255,255,0.88)',
+              }}>
+                <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 45%, ${g.accent}20 0%, transparent 62%)` }} />
+                <div style={{ position: 'relative', display: 'flex' }}>
+                  {Glyph && <Glyph size={40} accent={g.accent} />}
+                </div>
+                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '1px', background: `linear-gradient(90deg, transparent, ${g.accent}70, transparent)` }} />
               </div>
               <div style={{ padding: '12px 14px' }}>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text)', marginBottom: '4px' }}>{g.name}</p>
@@ -374,7 +386,8 @@ export default function Dashboard() {
                 </p>
               </div>
             </motion.button>
-          ))}
+            )
+          })}
         </motion.div>
       </div>
 

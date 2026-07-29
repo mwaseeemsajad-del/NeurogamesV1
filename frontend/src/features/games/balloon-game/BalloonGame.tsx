@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { Balloon } from './components/Balloon'
+import { ShapeMark } from './components/ShapeMark'
 import { CountdownOverlay } from './components/CountdownOverlay'
 import { EndScreen } from './components/EndScreen'
 import { GameHUD } from './components/GameHUD'
@@ -10,11 +10,18 @@ import type { Burst } from './components/PopBurst'
 import { SetupScreen } from './components/SetupScreen'
 import { TargetBar } from './components/TargetBar'
 import { PauseButton, PauseOverlay } from '../shared/PauseOverlay'
-import type { Balloon as BalloonData, ColorId, GameConfig, GamePhase, GameScore } from './types'
+import { VideoBackdrop } from '../shared/VideoBackdrop'
+import { useVoiceCommands } from '../shared/useVoiceCommands'
+import type { VoicePhrase } from '../shared/useVoiceCommands'
+import { VoiceTranscript } from './components/VoiceTranscript'
+import type { VoiceEcho } from './components/VoiceTranscript'
+import { REQUIRED_SLOTS, SLOT_OF, packFor, pickSpokenMark, readPhrase } from './voice'
+import type { Balloon as MarkData, GameConfig, GamePhase, GameScore, Target } from './types'
 import { DeadlineLine } from './components/DeadlineLine'
 import {
-  COLORS, DEADLINE_Y, EMPTY_SCORE, ESCAPE_MARGIN, PENALTY_WRONG_COLOR,
-  computeAccuracy, computeXp, makeBalloon, popValue, resetBalloonIds, savePrefs,
+  DEADLINE_Y, EMPTY_SCORE, ESCAPE_MARGIN, PENALTY_WRONG_COLOR,
+  computeAccuracy, computeXp, makeBalloon, matchesTarget, popValue,
+  randomTarget, resetBalloonIds, savePrefs,
 } from './types'
 import { saveSession } from '@/services/gameStorage'
 
@@ -48,10 +55,7 @@ function useSound(enabled: boolean) {
   }, [])
 }
 
-function pickDifferentColor(current: ColorId): ColorId {
-  const others = COLORS.filter(c => c.id !== current)
-  return others[Math.floor(Math.random() * others.length)].id
-}
+
 
 export default function BalloonGame() {
   const navigate = useNavigate()
@@ -61,7 +65,7 @@ export default function BalloonGame() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState(0)
   const [score, setScore] = useState<GameScore>(EMPTY_SCORE)
-  const [targetColor, setTargetColor] = useState<ColorId>('red')
+  const [target, setTarget] = useState<Target>({ colorId: 'red', shapeId: 'circle', finish: 'shiny' })
   const [switchIndex, setSwitchIndex] = useState(0)
   const [bursts, setBursts] = useState<Burst[]>([])
   const [soundOn, setSoundOn] = useState(true)
@@ -69,7 +73,7 @@ export default function BalloonGame() {
   const [, forceRender] = useState(0)
 
   const arenaRef = useRef<HTMLDivElement>(null)
-  const balloonsRef = useRef<BalloonData[]>([])
+  const balloonsRef = useRef<MarkData[]>([])
   const elRefs = useRef<Map<number, HTMLDivElement>>(new Map())
   const animRef = useRef(0)
   const lastTsRef = useRef(0)
@@ -78,7 +82,7 @@ export default function BalloonGame() {
   const phaseRef = useRef<GamePhase>('setup')
   const configRef = useRef<GameConfig | null>(null)
   const scoreRef = useRef<GameScore>(EMPTY_SCORE)
-  const targetRef = useRef<ColorId>('red')
+  const targetRef = useRef<Target>({ colorId: 'red', shapeId: 'circle', finish: 'shiny' })
   const remainingRef = useRef(0)
   const startedAtRef = useRef(0)
   const tickTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -151,13 +155,13 @@ export default function BalloonGame() {
     spawnAccRef.current += dt * 1000
     while (spawnAccRef.current >= cfg.spawnMs) {
       spawnAccRef.current -= cfg.spawnMs
-      balloonsRef.current.push(makeBalloon(cfg, width, height))
+      balloonsRef.current.push(makeBalloon(cfg, width, height, targetRef.current))
       listChanged = true
     }
 
     const now = Date.now()
     let gotAwayThisFrame = 0
-    const survivors: BalloonData[] = []
+    const survivors: MarkData[] = []
 
     for (const original of balloonsRef.current) {
       let b = original
@@ -175,8 +179,8 @@ export default function BalloonGame() {
       // Neither costs anything — the line only tells you what slipped past.
       if (!b.crossed && b.y <= DEADLINE_Y) {
         b.crossed = true
-        if (b.colorId === targetRef.current) {
-          // Fresh object, not a mutation: Balloon is memoised on prop identity,
+        if (matchesTarget(b, targetRef.current)) {
+          // Fresh object, not a mutation: ShapeMark is memoised on prop identity,
           // so an in-place state flip would never reach the DOM.
           b = { ...b, state: 'fading' }
           gotAwayThisFrame++
@@ -221,9 +225,9 @@ export default function BalloonGame() {
     }, 1000)
 
     switchTimerRef.current = setInterval(() => {
-      const next = pickDifferentColor(targetRef.current)
+      const next = randomTarget(cfg, targetRef.current)
       targetRef.current = next
-      setTargetColor(next)
+      setTarget(next)
       setSwitchIndex(i => i + 1)
     }, cfg.switchMs)
   }, [endGame])
@@ -244,7 +248,7 @@ export default function BalloonGame() {
     balloonsRef.current = []
     resetBalloonIds()
 
-    const first = COLORS[Math.floor(Math.random() * COLORS.length)].id
+    const first = randomTarget(cfg)
     targetRef.current = first
 
     setConfig(cfg)
@@ -252,7 +256,7 @@ export default function BalloonGame() {
     setSoundOn(cfg.sound)
     setScore(EMPTY_SCORE)
     setTimeLeft(cfg.duration)
-    setTargetColor(first)
+    setTarget(first)
     setSwitchIndex(0)
     setBursts([])
 
@@ -302,7 +306,7 @@ export default function BalloonGame() {
     let gained: number
     let next: GameScore
 
-    if (balloon.colorId === targetRef.current) {
+    if (matchesTarget(balloon, targetRef.current)) {
       const combo = s.combo + 1
       gained = popValue(combo)
       next = { ...s, popped: s.popped + 1, combo, maxCombo: Math.max(s.maxCombo, combo), points: s.points + gained }
@@ -329,10 +333,72 @@ export default function BalloonGame() {
     }
     setBursts(list => [...list, { id: burstIdRef.current++, x: bx, y: by, colorId: balloon.colorId, points: gained, size: balloon.width }])
 
-    // new object identity so the memoised Balloon re-renders into its popped state
+    // new object identity so the memoised ShapeMark re-renders into its popped state
     balloonsRef.current = balloonsRef.current.map(b => (b.id === id ? { ...b, popped: true, poppedAt: Date.now() } : b))
     forceRender(n => n + 1)
   }, [playTone])
+
+  /* ── Voice input ─────────────────────────────────────────── */
+  const [echoes, setEchoes] = useState<VoiceEcho[]>([])
+  const echoIdRef = useRef(1)
+
+  const voicePack = useMemo(() => packFor(config?.voiceLang ?? 'en-US'), [config?.voiceLang])
+
+  /**
+   * The language the figures are *named* in. Tied to the voice language,
+   * because the point of showing "círculo rojo mate" is that it is the phrase
+   * the microphone is waiting for. With voice off there is nothing to say, so
+   * the bar goes back to English.
+   */
+  const namePack = useMemo(
+    () => (config?.voice ? voicePack : packFor('en-US')),
+    [config?.voice, voicePack],
+  )
+
+  const pushEcho = useCallback((spoken: string[], kind: VoiceEcho['kind']) => {
+    const echo: VoiceEcho = { id: echoIdRef.current++, spoken, kind }
+    setEchoes(list => [...list, echo].slice(-3))
+    window.setTimeout(() => setEchoes(list => list.filter(e => e.id !== echo.id)), 2200)
+  }, [])
+
+  /**
+   * A spoken phrase chooses which mark to take, and everything it is worth is
+   * decided by handlePop, exactly as a finger would be.
+   *
+   * Words that are not colours or shapes never reach here — "hello" fills no
+   * slot, so no phrase fires and nothing happens. Anything wrapped around them
+   * is dropped: "hello red its square" arrives as red + square.
+   *
+   * Naming something that is not in the air costs the same as taking the wrong
+   * mark. Only a phrase that actually lands on a mark can pay.
+   */
+  const handlePhrase = useCallback((phrase: VoicePhrase) => {
+    if (phaseRef.current !== 'playing') return
+    const spoken = readPhrase(phrase.slots)
+    if (!spoken) return
+
+    const id = pickSpokenMark(balloonsRef.current, spoken)
+    if (id !== null) {
+      handlePop(id)
+      pushEcho(phrase.spoken, 'hit')
+      return
+    }
+
+    const s = scoreRef.current
+    const next = { ...s, wrongColor: s.wrongColor + 1, combo: 0, points: s.points - PENALTY_WRONG_COLOR }
+    scoreRef.current = next
+    setScore(next)
+    playTone(180, 220, 'sawtooth', 0.07)
+    pushEcho(phrase.spoken, 'miss')
+  }, [handlePop, playTone, pushEcho])
+
+  const voice = useVoiceCommands({
+    pack: voicePack,
+    slotOf: SLOT_OF,
+    requiredSlots: REQUIRED_SLOTS,
+    onPhrase: handlePhrase,
+    enabled: !!config?.voice && phase === 'playing',
+  })
 
   /* ── Fullscreen ──────────────────────────────────────────── */
   const toggleFullscreen = useCallback(() => {
@@ -371,20 +437,17 @@ export default function BalloonGame() {
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', overflow: 'hidden', background: 'linear-gradient(180deg, #05070E 0%, #09090F 45%, #0B1220 100%)', userSelect: 'none' }}>
-      {videoUrl && (
-        <video
-          src={videoUrl}
-          autoPlay muted loop playsInline
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.35 }}
-        />
+      <VideoBackdrop src={videoUrl} />
+      {/* ambient tint only when there is no footage to show */}
+      {!videoUrl && (
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 100%, rgba(14,165,233,0.10) 0%, rgba(9,9,15,0.72) 60%)', zIndex: 1 }} />
       )}
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 100%, rgba(14,165,233,0.10) 0%, rgba(9,9,15,0.72) 60%)', zIndex: 1 }} />
 
       {/* Arena — balloons and bursts live here, in arena-local coordinates */}
       <div ref={arenaRef} style={{ position: 'absolute', inset: 0, zIndex: 10, overflow: 'hidden' }}>
-        <DeadlineLine colorId={targetColor} />
+        <DeadlineLine colorId={target.colorId} />
         {balloonsRef.current.map(b => (
-          <Balloon key={b.id} balloon={b} registerRef={registerRef} onPop={handlePop} />
+          <ShapeMark key={b.id} mark={b} registerRef={registerRef} onPop={handlePop} />
         ))}
         {bursts.map(b => <PopBurst key={b.id} burst={b} onDone={dropBurst} />)}
       </div>
@@ -401,8 +464,18 @@ export default function BalloonGame() {
         />
       )}
 
+      {config.voice && inRound && (
+        <VoiceTranscript
+          listening={voice.listening}
+          transcript={voice.transcript}
+          error={voice.supported ? voice.error : 'Voice needs Chrome or Edge — tapping still works'}
+          rtl={!!voicePack.rtl}
+          echoes={echoes}
+        />
+      )}
+
       {(inRound || phase === 'countdown') && (
-        <TargetBar colorId={targetColor} switchIndex={switchIndex} switchMs={config.switchMs} paused={phase !== 'playing'} />
+        <TargetBar target={target} pack={namePack} switchIndex={switchIndex} switchMs={config.switchMs} paused={phase !== 'playing'} />
       )}
 
       {phase === 'playing' && <PauseButton onClick={pause} />}

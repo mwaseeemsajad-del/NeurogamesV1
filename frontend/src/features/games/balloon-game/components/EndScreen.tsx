@@ -17,18 +17,18 @@ export function EndScreen({ score, config, onPlayAgain, onChangeSettings, onExit
   const label = config.difficulty === 'custom' ? 'Custom' : DIFFICULTY_PRESETS[config.difficulty].label
 
   const verdict = accuracy >= 90
-    ? { title: 'Eagle Eye!', emoji: '🎯', color: '#34D399', line: 'Almost nothing got past you' }
+    ? { title: 'Eagle Eye!', emoji: '◎', color: '#34D399', line: 'Colour and shape, both locked in' }
     : accuracy >= 70
-      ? { title: 'Sharp Run!', emoji: '🎈', color: '#38BDF8', line: 'Good colour discipline' }
+      ? { title: 'Sharp Run!', emoji: '◇', color: '#38BDF8', line: 'Good colour-and-shape discipline' }
       : accuracy >= 45
-        ? { title: 'Getting There', emoji: '💪', color: '#F59E0B', line: 'Watch the bar, not the balloons' }
+        ? { title: 'Getting There', emoji: '💪', color: '#F59E0B', line: 'Read the bar first, then the sky' }
         : { title: 'Keep Training', emoji: '🌱', color: '#FB923C', line: 'Slow down and check the colour first' }
 
   const STATS: { label: string; value: string; color: string }[] = [
     { label: 'Points',       value: `${score.points}`,     color: score.points >= 0 ? '#38BDF8' : '#F87171' },
     { label: 'Accuracy',     value: `${accuracy}%`,        color: accuracy >= 70 ? '#34D399' : '#F87171' },
     { label: 'Popped',       value: `${score.popped}`,     color: '#34D399' },
-    { label: 'Wrong Colour', value: `${score.wrongColor}`, color: '#F87171' },
+    { label: 'Wrong Mark',   value: `${score.wrongColor}`, color: '#F87171' },
     { label: 'Got Away',     value: `${score.gotAway}`,    color: '#9CA3AF' },
     { label: 'Best Combo',   value: `×${score.maxCombo}`,  color: '#FCD34D' },
   ]
@@ -56,7 +56,7 @@ export function EndScreen({ score, config, onPlayAgain, onChangeSettings, onExit
             {verdict.title}
           </h1>
           <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)' }}>
-            {verdict.line} · {label} mode · {config.duration}s · colour swapped every {config.switchMs / 1000}s
+            {verdict.line} · {label} mode · {config.duration}s · target swapped every {config.switchMs / 1000}s
           </p>
         </div>
 

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Shuffle, Eraser, CornerDownLeft, Clock, Lightbulb, AlertCircle } from 'lucide-react'
 import type { FoundWord, Puzzle } from '../types'
 import { wordPoints, MAX_FAILED_ATTEMPTS, HINT_UNLOCK_FAILS } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 interface Tile {
   id: number      // index into puzzle.letters — stable identity
@@ -157,16 +158,11 @@ export function PlayScreen({ puzzle, roundTime, minWordLength, round, totalRound
 
   return (
     <div style={{ position: 'relative', width: '100vw', minHeight: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '18px', padding: '72px 24px 32px', overflow: 'hidden', background: '#09090F' }}>
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* Top bar */}
       <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Round {round} / {totalRounds}</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Round {round} / {totalRounds}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '99px', background: `${attemptsColor}12`, border: `1px solid ${attemptsColor}30` }}
           title={`${MAX_FAILED_ATTEMPTS} wrong submissions end the game`}>
           <AlertCircle size={12} color={attemptsColor} />
@@ -187,10 +183,10 @@ export function PlayScreen({ puzzle, roundTime, minWordLength, round, totalRound
 
       {/* Prompt */}
       <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', marginBottom: '6px' }}>
+        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>
           Weave your words
         </motion.p>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>{minWordLength}+ letters per word · {totalAvailable} words hidden</p>
+        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>{minWordLength}+ letters per word · {totalAvailable} words hidden</p>
       </div>
 
       {/* Letter tiles */}
@@ -226,7 +222,7 @@ export function PlayScreen({ puzzle, roundTime, minWordLength, round, totalRound
             {letter}
           </motion.span>
         )) : (
-          <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.2)', fontStyle: 'italic' }}>Click tiles or type a word…</span>
+          <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', fontStyle: 'italic' }}>Click tiles or type a word…</span>
         )}
       </motion.div>
 
@@ -262,14 +258,14 @@ export function PlayScreen({ puzzle, roundTime, minWordLength, round, totalRound
             <div style={{ padding: '11px 16px', borderBottom: '1px solid rgba(252,211,77,0.12)', display: 'flex', alignItems: 'center', gap: '7px' }}>
               <Lightbulb size={13} color="#FCD34D" />
               <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#FCD34D' }}>Hints</p>
-              <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'rgba(255,255,255,0.3)' }}>more letters reveal with each miss</span>
+              <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'rgba(255,255,255,0.55)' }}>more letters reveal with each miss</span>
             </div>
             <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {hints.map(h => (
                 <span key={h.key} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '6px 12px', borderRadius: '10px', background: 'rgba(252,211,77,0.08)', border: '1px solid rgba(252,211,77,0.18)', fontFamily: 'var(--font-display)', fontSize: '15px', fontWeight: 800, letterSpacing: '0.15em', textTransform: 'uppercase' }}>
                   <span style={{ color: '#FCD34D' }}>{h.shown}</span>
-                  <span style={{ color: 'rgba(255,255,255,0.3)' }}>{'·'.repeat(h.hidden)}</span>
-                  <span style={{ marginLeft: '6px', fontSize: '10px', fontWeight: 700, letterSpacing: 0, color: 'rgba(255,255,255,0.3)' }}>({h.shown.length + h.hidden})</span>
+                  <span style={{ color: 'rgba(255,255,255,0.55)' }}>{'·'.repeat(h.hidden)}</span>
+                  <span style={{ marginLeft: '6px', fontSize: '10px', fontWeight: 700, letterSpacing: 0, color: 'rgba(255,255,255,0.55)' }}>({h.shown.length + h.hidden})</span>
                 </span>
               ))}
             </div>
@@ -280,12 +276,12 @@ export function PlayScreen({ puzzle, roundTime, minWordLength, round, totalRound
       {/* Found words */}
       <div style={{ width: '100%', maxWidth: '560px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden', position: 'relative', zIndex: 10 }}>
         <div style={{ padding: '11px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.28)' }}>Found words</p>
+          <p style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>Found words</p>
           <span style={{ fontSize: '11px', fontWeight: 700, color: '#34D399', fontVariantNumeric: 'tabular-nums' }}>{found.length} / {totalAvailable}</span>
         </div>
         <div style={{ padding: '12px 14px', display: 'flex', flexWrap: 'wrap', gap: '6px', minHeight: '52px', maxHeight: '132px', overflowY: 'auto', alignContent: 'flex-start' }}>
           {found.length === 0 ? (
-            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.18)', fontStyle: 'italic' }}>Your words appear here…</span>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', fontStyle: 'italic' }}>Your words appear here…</span>
           ) : (
             <AnimatePresence>
               {found.map(({ word, points }) => (

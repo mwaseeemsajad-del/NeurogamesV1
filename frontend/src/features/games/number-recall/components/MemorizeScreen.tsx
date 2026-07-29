@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Play } from 'lucide-react'
 import type { GameConfig } from '../types'
 import { GROUP_SIZE } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 interface Props {
   sequence: number[]
@@ -53,12 +54,7 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '36px', padding: '24px', overflow: 'hidden', background: '#09090F' }}>
       {/* Video bg */}
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {!started ? (
         /* ── Ready state — timer waits for the player ── */
@@ -69,14 +65,14 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
             <h2 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#FAFAFA', fontFamily: 'var(--font-display)', letterSpacing: '-0.02em', marginBottom: '8px' }}>
               Ready to memorise?
             </h2>
-            <p style={{ fontSize: '13px', lineHeight: 1.7, color: 'rgba(255,255,255,0.4)' }}>
+            <p style={{ fontSize: '13px', lineHeight: 1.7, color: 'rgba(255,255,255,0.55)' }}>
               {sequence.length} numbers will appear {GROUP_SIZE} at a time.<br />
               Each group stays for <span style={{ color: '#67E8F9', fontWeight: 700 }}>{config.memorizeTime} seconds</span>. Remember the order.
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             {groups.map((_, i) => (
-              <div key={i} style={{ padding: '6px 12px', borderRadius: '99px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.4)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)' }}>
+              <div key={i} style={{ padding: '6px 12px', borderRadius: '99px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)' }}>
                 Group {i + 1}
               </div>
             ))}
@@ -85,13 +81,13 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
             style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '15px 44px', borderRadius: '14px', fontSize: '15px', fontWeight: 800, color: '#fff', fontFamily: 'var(--font-display)', background: 'linear-gradient(135deg, #059669, #34D399)', boxShadow: '0 0 28px rgba(52,211,153,0.35)', border: 'none', cursor: 'pointer' }}>
             <Play size={17} /> Start Timer
           </motion.button>
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>Timer only runs after you press start</p>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>Timer only runs after you press start</p>
         </motion.div>
       ) : (
         <>
           {/* Top bar */}
           <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Group {groupIndex + 1} / {groups.length}</span>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Group {groupIndex + 1} / {groups.length}</span>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
               <span style={{ fontSize: '22px', fontWeight: 900, fontFamily: 'var(--font-display)', color: timerColor, lineHeight: 1 }}>{timeLeft}s</span>
               <div style={{ width: '100px', height: '3px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px', overflow: 'hidden' }}>
@@ -102,10 +98,10 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
 
           {/* Label */}
           <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-            <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', marginBottom: '6px' }}>
+            <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>
               Memorise these numbers
             </motion.p>
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>
+            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>
               positions {groupIndex * GROUP_SIZE + 1}–{groupIndex * GROUP_SIZE + currentGroup.length} of {sequence.length}
             </p>
           </div>
@@ -123,7 +119,7 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
                   style={{ width: '92px', height: '92px', borderRadius: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, rgba(52,211,153,0.22), rgba(103,232,249,0.12))', border: '1px solid rgba(52,211,153,0.35)', boxShadow: '0 0 20px rgba(52,211,153,0.15)', position: 'relative' }}
                 >
                   <span style={{ fontSize: '32px', fontWeight: 900, fontFamily: 'var(--font-display)', color: '#FAFAFA' }}>{num}</span>
-                  <span style={{ position: 'absolute', top: '6px', left: '9px', fontSize: '10px', color: 'rgba(255,255,255,0.3)', fontWeight: 700 }}>{groupIndex * GROUP_SIZE + i + 1}</span>
+                  <span style={{ position: 'absolute', top: '6px', left: '9px', fontSize: '10px', color: 'rgba(255,255,255,0.55)', fontWeight: 700 }}>{groupIndex * GROUP_SIZE + i + 1}</span>
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -136,7 +132,7 @@ export function MemorizeScreen({ sequence, config, videoUrl, paused, onDone }: P
             ))}
           </div>
 
-          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.18)', position: 'relative', zIndex: 10 }}>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', position: 'relative', zIndex: 10 }}>
             {isLastGroup ? 'Recall starts when timer ends' : 'Next group appears when timer ends'}
           </p>
         </>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, X, Zap } from 'lucide-react'
 import type { Difficulty, OrbData, RoundPhase } from '../types'
 import { DIFFICULTY_CONFIGS, HIGHLIGHT_TIME, MAX_FAILED, ORB_RADIUS, getRoundOrbCount, getRoundSpeed } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 const HUD_CLEARANCE = 96      // orbs spawn below the HUD strip
 const REVEAL_MS = 1600        // how long the green/red/amber reveal stays on screen
@@ -252,18 +253,13 @@ export function ArenaScreen({ difficulty, round, totalRounds, streak, failedRoun
       style={{ position: 'relative', width: '100vw', height: '100svh', overflow: 'hidden', background: '#09090F', userSelect: 'none' }}
     >
       {/* Video bg + dark overlay */}
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* HUD */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, padding: '16px 24px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', background: 'linear-gradient(to bottom, rgba(9,9,15,0.85), transparent)', pointerEvents: 'none' }}>
         {/* Left: round + failed dots + streak */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Round {round} / {totalRounds}</span>
+          <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Round {round} / {totalRounds}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ display: 'flex', gap: '4px' }} aria-label={`${failedRounds} of ${MAX_FAILED} failed rounds`}>
               {Array.from({ length: MAX_FAILED }).map((_, i) => (
@@ -288,7 +284,7 @@ export function ArenaScreen({ difficulty, round, totalRounds, streak, failedRoun
               </div>
             </>
           ) : (
-            <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.3)' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(255,255,255,0.55)' }}>
               {subPhase === 'highlight' ? 'Get ready' : revealed ? 'Results' : `${selectedCount} / ${targetCount} picked`}
             </span>
           )}
@@ -392,7 +388,7 @@ export function ArenaScreen({ difficulty, round, totalRounds, streak, failedRoun
 
       {/* Bottom hint during picking */}
       {canPick && selectedCount < targetCount && (
-        <p style={{ position: 'absolute', bottom: '44px', left: 0, right: 0, textAlign: 'center', fontSize: '11px', color: 'rgba(255,255,255,0.22)', zIndex: 15, pointerEvents: 'none' }}>
+        <p style={{ position: 'absolute', bottom: '44px', left: 0, right: 0, textAlign: 'center', fontSize: '11px', color: 'rgba(255,255,255,0.55)', zIndex: 15, pointerEvents: 'none' }}>
           Select {targetCount - selectedCount} more orb{targetCount - selectedCount === 1 ? '' : 's'} · click again to unselect
         </p>
       )}

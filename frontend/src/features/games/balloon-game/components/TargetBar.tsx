@@ -1,76 +1,105 @@
 import { motion } from 'framer-motion'
-import type { ColorId } from '../types'
-import { COLOR_BY_ID } from '../types'
+import type { Target } from '../types'
+import { COLOR_BY_ID, FINISHES, SHAPE_BY_ID } from '../types'
+import { ShapeGlyph } from './ShapeGlyph'
 
 interface Props {
-  colorId: ColorId
+  target: Target
   /** bumped on every switch — drives the countdown restart */
   switchIndex: number
   switchMs: number
   paused: boolean
 }
 
+const SWATCH = 62
+
 /**
- * The bottom rail: which colour to pop right now, plus how long it lasts.
- * Sits low on purpose — balloons rise into the screen from here, so the eye
- * picks up the target colour on the same path the balloons travel.
+ * The bottom rail: everything that has to line up before a mark counts, plus
+ * how long this pairing lasts.
+ *
+ * The headline is the plain name — "Blue Nonagon" — and the attributes the
+ * current tier has switched on ride above it as chips. On Easy there are no
+ * chips at all; by Expert there are two, and both must match as strictly as the
+ * colour does.
  */
-export function TargetBar({ colorId, switchIndex, switchMs, paused }: Props) {
-  const c = COLOR_BY_ID[colorId]
+export function TargetBar({ target, switchIndex, switchMs, paused }: Props) {
+  const color = COLOR_BY_ID[target.colorId]
+  const shape = SHAPE_BY_ID[target.shapeId]
+
+  const finish = FINISHES.find(f => f.id === target.finish)
 
   return (
     <div
       style={{
         position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 30,
         display: 'flex', flexDirection: 'column', alignItems: 'center',
-        padding: '0 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+        padding: '0 16px calc(18px + env(safe-area-inset-bottom, 0px))',
         pointerEvents: 'none',
       }}
     >
-      {/* countdown to the next colour */}
-      <div style={{ width: '100%', maxWidth: '420px', height: '4px', borderRadius: '99px', background: 'rgba(255,255,255,0.09)', overflow: 'hidden', marginBottom: '12px' }}>
+      <div style={{ width: '100%', maxWidth: '480px', height: '5px', borderRadius: '99px', background: 'rgba(9,9,15,0.6)', overflow: 'hidden', marginBottom: '14px', border: '1px solid rgba(255,255,255,0.1)' }}>
         <motion.div
           key={switchIndex}
           initial={{ width: '100%' }}
           animate={{ width: paused ? '100%' : '0%' }}
           transition={{ duration: paused ? 0 : switchMs / 1000, ease: 'linear' }}
-          style={{ height: '100%', borderRadius: '99px', background: c.hex, boxShadow: `0 0 10px ${c.glow}` }}
+          style={{ height: '100%', borderRadius: '99px', background: color.hex, boxShadow: `0 0 12px ${color.glow}` }}
         />
       </div>
 
       <motion.div
-        key={`${colorId}-${switchIndex}`}
-        initial={{ scale: 0.9, opacity: 0, y: 8 }}
+        key={`${target.colorId}-${target.shapeId}-${target.finish}-${switchIndex}`}
+        initial={{ scale: 0.9, opacity: 0, y: 10 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 22 }}
         style={{
-          display: 'flex', alignItems: 'center', gap: '14px',
-          padding: '12px 22px 12px 14px',
-          borderRadius: '99px',
-          background: 'rgba(9,9,15,0.66)',
-          border: `1px solid ${c.hex}55`,
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          boxShadow: `0 0 34px ${c.glow}, 0 8px 30px rgba(0,0,0,0.5)`,
+          display: 'flex', alignItems: 'center', gap: '20px',
+          padding: '14px 32px 14px 18px',
+          borderRadius: '22px',
+          background: 'rgba(9,9,15,0.82)',
+          border: `1px solid ${color.hex}66`,
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          boxShadow: `0 0 46px ${color.glow}, 0 10px 34px rgba(0,0,0,0.6)`,
         }}
       >
         <motion.div
-          animate={{ scale: [1, 1.09, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            width: '38px', height: '38px', borderRadius: '50%',
-            background: `radial-gradient(circle at 33% 28%, ${c.light}, ${c.hex} 55%, ${c.dark})`,
-            border: '2px solid rgba(255,255,255,0.35)',
-            boxShadow: `0 0 20px ${c.glow}`,
-            flexShrink: 0,
-          }}
-        />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-          <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)' }}>
-            Pop only
+          animate={{ scale: [1, 1.06, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ width: SWATCH, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+        >
+          <ShapeGlyph
+            shape={shape}
+            color={color}
+            size={SWATCH}
+            finish={target.finish}
+            gradientId="target-swatch"
+          />
+        </motion.div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <span style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>
+            Tap only
           </span>
-          <span style={{ fontSize: '19px', fontWeight: 900, fontFamily: 'var(--font-display)', color: c.light, lineHeight: 1.1, letterSpacing: '-0.01em' }}>
-            {c.label}
+
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <span
+              style={{
+                fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase',
+                padding: '3px 9px', borderRadius: '6px',
+                color: color.light, background: `${color.hex}26`, border: `1px solid ${color.hex}59`,
+              }}
+            >
+              {finish?.label}
+            </span>
+          </div>
+
+          <span style={{ fontSize: '30px', fontWeight: 900, fontFamily: 'var(--font-display)', color: color.light, lineHeight: 1.05, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+            {color.label} {shape.label}
+          </span>
+
+          <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.45)' }}>
+            {shape.sides > 0 ? `${shape.sides} sides` : 'no corners'} · shape, colour and finish must all match
           </span>
         </div>
       </motion.div>

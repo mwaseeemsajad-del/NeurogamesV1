@@ -7,6 +7,7 @@ import { ShowScreen } from './components/ShowScreen'
 import { RecallScreen } from './components/RecallScreen'
 import { EndScreen } from './components/EndScreen'
 import { PauseButton, PauseOverlay } from '../shared/PauseOverlay'
+import { VideoBackdrop } from '../shared/VideoBackdrop'
 import type { GameConfig, GamePhase, RoundResult, SessionSummary } from './types'
 import { adaptLength, makeSequence, savePrefs, scoreRound, summarize } from './types'
 import { addColorSession } from './stats'
@@ -167,14 +168,8 @@ export default function ColorSequenceGame() {
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', overflow: 'hidden', background: '#09090F', userSelect: 'none' }}>
-      {videoUrl && (
-        <video
-          src={videoUrl}
-          autoPlay muted loop playsInline
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.35 }}
-        />
-      )}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.7)', zIndex: 1 }} />
+      <VideoBackdrop src={videoUrl} />
+      {!videoUrl && <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.7)', zIndex: 1 }} />}
 
       {/* HUD */}
       {(inRound || phase === 'feedback') && (

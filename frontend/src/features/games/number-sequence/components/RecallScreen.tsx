@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Delete, Check, AlertCircle } from 'lucide-react'
 import type { Difficulty } from '../types'
 import { DIFFICULTY_CONFIGS, MAX_WRONG } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 interface Props {
   sequence: number[]
@@ -75,16 +76,11 @@ export function RecallScreen({ sequence, difficulty, round, totalRounds, wrongCo
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '24px', padding: '24px', overflow: 'hidden', background: '#09090F' }}>
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* Top bar */}
       <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Round {round} / {totalRounds}</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Round {round} / {totalRounds}</span>
         {/* Wrong counter */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '99px', background: `${errorColor}12`, border: `1px solid ${errorColor}30` }}>
           <AlertCircle size={12} color={errorColor} />
@@ -100,10 +96,10 @@ export function RecallScreen({ sequence, difficulty, round, totalRounds, wrongCo
 
       {/* Prompt */}
       <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', marginBottom: '6px' }}>
+        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>
           Recall the sequence
         </motion.p>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>{sequence.length} numbers in order · Range 1–{cfg.maxNumber}</p>
+        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>{sequence.length} numbers in order · Range 1–{cfg.maxNumber}</p>
       </div>
 
       {/* Input display */}
@@ -126,7 +122,7 @@ export function RecallScreen({ sequence, difficulty, round, totalRounds, wrongCo
           </span>
         )}
         {input.length === 0 && !currentEntry && (
-          <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.2)', fontStyle: 'italic' }}>Start typing…</span>
+          <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.55)', fontStyle: 'italic' }}>Start typing…</span>
         )}
       </motion.div>
 

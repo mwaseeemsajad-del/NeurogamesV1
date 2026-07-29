@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Difficulty } from '../types'
 import { DIFFICULTY_CONFIGS } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 interface Props {
   sequence: number[]
@@ -50,16 +51,11 @@ export function MemorizeScreen({ sequence, difficulty, round, totalRounds, video
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '40px', padding: '24px', overflow: 'hidden', background: '#09090F' }}>
       {/* Video bg */}
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* Top bar */}
       <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Round {round} / {totalRounds}</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Round {round} / {totalRounds}</span>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
           <span style={{ fontSize: '22px', fontWeight: 900, fontFamily: 'var(--font-display)', color: timerColor, lineHeight: 1 }}>{timeLeft}s</span>
           <div style={{ width: '100px', height: '3px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px', overflow: 'hidden' }}>
@@ -70,10 +66,10 @@ export function MemorizeScreen({ sequence, difficulty, round, totalRounds, video
 
       {/* Label */}
       <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', marginBottom: '6px' }}>
+        <motion.p initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>
           Memorise this sequence
         </motion.p>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>{sequence.length} numbers · remember the order</p>
+        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>{sequence.length} numbers · remember the order</p>
       </div>
 
       {/* Numbers */}
@@ -88,13 +84,13 @@ export function MemorizeScreen({ sequence, difficulty, round, totalRounds, video
               style={{ width: '64px', height: '64px', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, rgba(129,140,248,0.22), rgba(167,139,250,0.12))', border: '1px solid rgba(129,140,248,0.35)', boxShadow: '0 0 16px rgba(129,140,248,0.15)', position: 'relative' }}
             >
               <span style={{ fontSize: '20px', fontWeight: 900, fontFamily: 'var(--font-display)', color: '#FAFAFA' }}>{num}</span>
-              <span style={{ position: 'absolute', top: '4px', left: '6px', fontSize: '9px', color: 'rgba(255,255,255,0.25)', fontWeight: 700 }}>{i + 1}</span>
+              <span style={{ position: 'absolute', top: '4px', left: '6px', fontSize: '9px', color: 'rgba(255,255,255,0.55)', fontWeight: 700 }}>{i + 1}</span>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.18)', position: 'relative', zIndex: 10 }}>Numbers vanish when timer ends</p>
+      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', position: 'relative', zIndex: 10 }}>Numbers vanish when timer ends</p>
     </div>
   )
 }

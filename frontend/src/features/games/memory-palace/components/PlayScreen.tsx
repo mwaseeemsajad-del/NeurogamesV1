@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { AlertCircle, Flame } from 'lucide-react'
 import type { Difficulty } from '../types'
 import { CARD_EMOJIS, DIFFICULTY_CONFIGS, MAX_WRONG } from '../types'
+import { VideoBackdrop } from '../../shared/VideoBackdrop'
 
 interface Props {
   phase: 'showing' | 'recall'
@@ -98,16 +99,11 @@ export function PlayScreen({ phase, sequence, difficulty, round, totalRounds, wr
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100svh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '32px', padding: '24px', overflow: 'hidden', background: '#09090F' }}>
       {/* Video bg */}
-      {videoUrl && (
-        <>
-          <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 0.32 }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(9,9,15,0.68)' }} />
-        </>
-      )}
+      <VideoBackdrop src={videoUrl} />
 
       {/* Top bar */}
       <div style={{ position: 'absolute', top: '20px', left: '24px', right: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.3)' }}>Round {round} / {totalRounds}</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>Round {round} / {totalRounds}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {streak > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 12px', borderRadius: '99px', background: 'rgba(252,211,77,0.1)', border: '1px solid rgba(252,211,77,0.25)' }}>
@@ -128,10 +124,10 @@ export function PlayScreen({ phase, sequence, difficulty, round, totalRounds, wr
 
       {/* Phase label */}
       <div style={{ textAlign: 'center', position: 'relative', zIndex: 10 }}>
-        <motion.p key={phase} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.35)', marginBottom: '6px' }}>
+        <motion.p key={phase} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} style={{ fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)', marginBottom: '6px' }}>
           {showing ? 'Watch carefully…' : 'Your turn — repeat the sequence'}
         </motion.p>
-        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>
+        <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)' }}>
           {showing ? `${sequence.length} cards will light up · remember the order` : `${clickedCount} / ${sequence.length} cards`}
         </p>
         {/* Sequence progress dots */}
@@ -182,7 +178,7 @@ export function PlayScreen({ phase, sequence, difficulty, round, totalRounds, wr
         })}
       </div>
 
-      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.18)', position: 'relative', zIndex: 10 }}>
+      <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.55)', position: 'relative', zIndex: 10 }}>
         {showing ? 'Clicking is disabled while the sequence plays' : 'One wrong card fails the round'}
       </p>
     </div>
