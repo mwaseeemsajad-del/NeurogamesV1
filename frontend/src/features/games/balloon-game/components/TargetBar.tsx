@@ -1,10 +1,14 @@
 import { motion } from 'framer-motion'
 import type { Target } from '../types'
-import { COLOR_BY_ID, FINISHES, SHAPE_BY_ID } from '../types'
+import { COLOR_BY_ID, SHAPE_BY_ID } from '../types'
+import type { BalloonLanguagePack } from '../voiceLanguages'
+import { finishName, localiseTarget } from '../naming'
 import { ShapeGlyph } from './ShapeGlyph'
 
 interface Props {
   target: Target
+  /** the language the figure is named in — English unless voice is on */
+  pack: BalloonLanguagePack
   /** bumped on every switch — drives the countdown restart */
   switchIndex: number
   switchMs: number
@@ -22,11 +26,12 @@ const SWATCH = 62
  * chips at all; by Expert there are two, and both must match as strictly as the
  * colour does.
  */
-export function TargetBar({ target, switchIndex, switchMs, paused }: Props) {
+export function TargetBar({ target, pack, switchIndex, switchMs, paused }: Props) {
   const color = COLOR_BY_ID[target.colorId]
   const shape = SHAPE_BY_ID[target.shapeId]
 
-  const finish = FINISHES.find(f => f.id === target.finish)
+  const finish = finishName(pack, target.finish)
+  const name = localiseTarget(pack, target)
 
   return (
     <div
@@ -84,19 +89,31 @@ export function TargetBar({ target, switchIndex, switchMs, paused }: Props) {
 
           <div style={{ display: 'flex', gap: '6px' }}>
             <span
+              dir={name.rtl ? 'rtl' : 'ltr'}
               style={{
                 fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase',
                 padding: '3px 9px', borderRadius: '6px',
                 color: color.light, background: `${color.hex}26`, border: `1px solid ${color.hex}59`,
               }}
             >
-              {finish?.label}
+              {finish.text}
             </span>
           </div>
 
-          <span style={{ fontSize: '30px', fontWeight: 900, fontFamily: 'var(--font-display)', color: color.light, lineHeight: 1.05, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-            {color.label} {shape.label}
+          {/* the phrase the player has to see — and, with voice on, say */}
+          <span
+            dir={name.rtl ? 'rtl' : 'ltr'}
+            style={{ fontSize: '30px', fontWeight: 900, fontFamily: 'var(--font-display)', color: color.light, lineHeight: 1.05, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}
+          >
+            {name.text}
           </span>
+
+          {/* English stays underneath so the figure is never ambiguous */}
+          {name.translated && (
+            <span style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.5)', whiteSpace: 'nowrap' }}>
+              {name.english}
+            </span>
+          )}
 
           <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,0.45)' }}>
             {shape.sides > 0 ? `${shape.sides} sides` : 'no corners'} · shape, colour and finish must all match

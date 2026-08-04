@@ -3,6 +3,9 @@ import { motion } from 'framer-motion'
 import { Play, ChevronRight, X, Video } from 'lucide-react'
 import type { Difficulty } from '../types'
 import { DIFFICULTY_CONFIGS } from '../types'
+import { VideoFrame } from '../../shared/VideoFrame'
+import { YouTubeLinkField } from '../../shared/YouTubeLinkField'
+import { parseYouTube } from '../../shared/videoSource'
 
 interface SetupScreenProps {
   onStart: (difficulty: Difficulty, videoUrl: string | null) => void
@@ -20,12 +23,25 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
   const [videoName, setVideoName] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  /** Only URLs this screen minted may be revoked — never one handed to a game. */
+  const ownedBlob = useRef<string | null>(null)
+
+  function choose(url: string | null, name: string | null, blob: string | null = null) {
+    if (ownedBlob.current && ownedBlob.current !== url) URL.revokeObjectURL(ownedBlob.current)
+    ownedBlob.current = blob
+    setVideoUrl(url)
+    setVideoName(name)
+  }
 
   function handleFile(file: File) {
     if (!file.type.startsWith('video/')) return
     const url = URL.createObjectURL(file)
-    setVideoUrl(url)
-    setVideoName(file.name)
+    choose(url, file.name, url)
+  }
+
+  function handleLink(link: string) {
+    const video = parseYouTube(link)
+    choose(link, video ? `YouTube · ${video.id}` : link)
   }
 
   function onDrop(e: React.DragEvent) {
@@ -147,17 +163,16 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
                 animate={{ opacity: 1, scale: 1 }}
                 style={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', border: '1px solid rgba(124,58,237,0.3)' }}
               >
-                <video
-                  src={videoUrl}
-                  autoPlay muted loop playsInline
-                  style={{ width: '100%', height: '160px', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
-                />
+                <div style={{ position: 'relative', height: '160px', overflow: 'hidden' }}>
+                  <VideoFrame src={videoUrl} />
+                </div>
                 <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%)' }} />
                 <div style={{ position: 'absolute', bottom: '10px', left: '12px', right: '40px' }}>
                   <p style={{ fontSize: '11px', fontWeight: 600, color: '#FAFAFA', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{videoName}</p>
                 </div>
                 <button
-                  onClick={() => { setVideoUrl(null); setVideoName(null) }}
+                  onClick={() => choose(null, null)}
+                  aria-label="Remove background video"
                   style={{ position: 'absolute', top: '8px', right: '8px', width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                 >
                   <X size={13} />
@@ -196,6 +211,10 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
               style={{ display: 'none' }}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }}
             />
+
+            <div style={{ marginTop: '12px' }}>
+              <YouTubeLinkField accent="#7C3AED" onAccept={handleLink} />
+            </div>
 
             {/* Skills trained */}
             <div style={{ marginTop: '14px', padding: '14px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>

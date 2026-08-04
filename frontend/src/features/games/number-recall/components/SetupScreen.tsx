@@ -1,12 +1,13 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Layers, Clock, Hash, Play, Video, X, Upload, Minus, Plus, Settings2 } from 'lucide-react'
+import { Layers, Clock, Hash, Play, Minus, Plus, Settings2 } from 'lucide-react'
 import type { Difficulty, GameConfig } from '../types'
 import {
   DIFFICULTY_PRESETS, GROUP_SIZE, DEFAULT_MEMORIZE_TIME, MEMORIZE_TIME_OPTIONS,
   MIN_COUNT, MAX_COUNT, CUSTOM_MAX_NUMBER, buildConfig,
 } from '../types'
 import { animations } from '@/styles/animations'
+import { VideoSourcePicker } from '../../shared/VideoSourcePicker'
 
 const DIFF_STYLES: Record<Difficulty, { color: string; bg: string; border: string; glow: string }> = {
   easy:   { color: '#34D399', bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.25)',  glow: 'rgba(52,211,153,0.15)'  },
@@ -24,24 +25,10 @@ export function SetupScreen({ onStart }: Props) {
   const [customCount, setCustomCount] = useState(5)
   const [memorizeTime, setMemorizeTime] = useState(DEFAULT_MEMORIZE_TIME)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
-  const [dragging, setDragging] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   const selStyle = DIFF_STYLES[difficulty]
   const count = difficulty === 'custom' ? customCount : DIFFICULTY_PRESETS[difficulty].count
   const groups = Math.ceil(count / GROUP_SIZE)
-
-  function handleFile(file: File) {
-    if (!file.type.startsWith('video/')) return
-    setVideoUrl(URL.createObjectURL(file))
-  }
-
-  function handleDrop(e: React.DragEvent) {
-    e.preventDefault()
-    setDragging(false)
-    const file = e.dataTransfer.files[0]
-    if (file) handleFile(file)
-  }
 
   return (
     <div style={{ minHeight: '100svh', background: '#09090F', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
@@ -161,38 +148,8 @@ export function SetupScreen({ onStart }: Props) {
           </p>
         </motion.div>
 
-        {/* Video upload */}
-        <motion.div variants={animations.slideUp} style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Video size={13} color="rgba(255,255,255,0.35)" />
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.5)' }}>Background Video (optional)</p>
-            {videoUrl && (
-              <button onClick={() => setVideoUrl(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center' }}>
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          {videoUrl ? (
-            <div style={{ position: 'relative', height: '120px', overflow: 'hidden' }}>
-              <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center', opacity: 1 }} />
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#34D399' }}>✓ Video ready</span>
-              </div>
-            </div>
-          ) : (
-            <div
-              onDragOver={e => { e.preventDefault(); setDragging(true) }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileRef.current?.click()}
-              style={{ height: '80px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer', background: dragging ? 'rgba(124,58,237,0.08)' : 'transparent', transition: 'background 0.15s' }}
-            >
-              <Upload size={16} color="rgba(255,255,255,0.2)" />
-              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)' }}>Drop video or click to browse</p>
-            </div>
-          )}
-          <input ref={fileRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
-        </motion.div>
+        {/* Background video */}
+        <VideoSourcePicker value={videoUrl} onChange={setVideoUrl} accent="#7C3AED" compact />
 
         {/* Start */}
         <motion.button

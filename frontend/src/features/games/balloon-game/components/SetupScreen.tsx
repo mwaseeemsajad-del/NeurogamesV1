@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ChevronRight, Clock, Gauge, Mic, MicOff, SlidersHorizontal, Timer, Upload, Video, Volume2, VolumeX, Wind, X } from 'lucide-react'
+import { ChevronRight, Clock, Gauge, Mic, MicOff, SlidersHorizontal, Timer, Volume2, VolumeX, Wind } from 'lucide-react'
 import type { Difficulty, GameConfig } from '../types'
 import {
   COLORS, DEFAULT_SWITCH_MS, DIFFICULTY_PRESETS, DIFF_META,
@@ -9,8 +9,10 @@ import {
   FINISHES, SHAPES, buildConfig, loadPrefs,
 } from '../types'
 import { ShapeGlyph } from './ShapeGlyph'
-import { LANGUAGE_PACKS, packCoverage } from '../voice'
+import { LANGUAGE_PACKS, packCoverage, packFor } from '../voice'
+import { finishName, localiseTarget, shapeName } from '../naming'
 import { animations } from '@/styles/animations'
+import { VideoSourcePicker } from '../../shared/VideoSourcePicker'
 
 interface Props {
   onStart: (config: GameConfig, videoUrl: string | null) => void
@@ -51,7 +53,6 @@ function Slider({ label, value, min, max, step, suffix, onChange }: SliderProps)
 export function SetupScreen({ onStart }: Props) {
   const saved = loadPrefs()
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
-  const [dragging, setDragging] = useState(false)
   const [showCustom, setShowCustom] = useState(saved.difficulty === 'custom')
   const [sound, setSound] = useState(saved.sound)
   const [duration, setDuration] = useState(saved.duration)
@@ -62,21 +63,18 @@ export function SetupScreen({ onStart }: Props) {
   const [shapeCount, setShapeCount] = useState(saved.shapeCount)
   const [voice, setVoice] = useState(saved.voice)
   const [voiceLang, setVoiceLang] = useState(saved.voiceLang)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   const voiceSupported = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
 
-  function handleFile(file: File) {
-    if (!file.type.startsWith('video/')) return
-    setVideoUrl(URL.createObjectURL(file))
-  }
-
-  function handleDrop(e: React.DragEvent) {
-    e.preventDefault()
-    setDragging(false)
-    const file = e.dataTransfer.files[0]
-    if (file) handleFile(file)
-  }
+  /**
+   * Pick a language and the vocabulary on this screen follows it, because the
+   * words shown here are the words the microphone is listening for. Voice off,
+   * nothing to say, English.
+   */
+  const namePack = packFor(voice && voiceSupported ? voiceLang : 'en-US')
+  const examples = (['matte', 'shiny', 'transparent'] as const).map(f =>
+    localiseTarget(namePack, { colorId: 'red', shapeId: 'triangle', finish: f }),
+  )
 
   function start(difficulty: Difficulty) {
     onStart(buildConfig(difficulty, { duration, switchMs, spawnMs, riseSpeed, size, shapeCount, sound, voice: voice && voiceSupported, voiceLang }), videoUrl)
@@ -118,9 +116,9 @@ export function SetupScreen({ onStart }: Props) {
             {/* the point the whole game turns on, spelled out */}
             <div style={{ marginTop: '12px', padding: '12px 16px', borderRadius: '12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', maxWidth: '480px' }}>
               <p style={{ fontSize: '12px', lineHeight: 1.7, color: 'rgba(255,255,255,0.5)' }}>
-                A <strong style={{ color: '#FCA5A5', fontWeight: 800 }}>Matte Red Triangle</strong> is not a{' '}
-                <strong style={{ color: '#FCA5A5', fontWeight: 800 }}>Shiny Red Triangle</strong>, and neither is a{' '}
-                <strong style={{ color: '#FCA5A5', fontWeight: 800 }}>Transparent Red Triangle</strong>.
+                A <bdi style={{ color: '#FCA5A5', fontWeight: 800 }}>{examples[0].text}</bdi> is not a{' '}
+                <bdi style={{ color: '#FCA5A5', fontWeight: 800 }}>{examples[1].text}</bdi>, and neither is a{' '}
+                <bdi style={{ color: '#FCA5A5', fontWeight: 800 }}>{examples[2].text}</bdi>.
                 Same shape, same colour, three separate objects.
               </p>
             </div>
@@ -128,29 +126,40 @@ export function SetupScreen({ onStart }: Props) {
 
           {/* the two attributes, side by side, so the difference is learned before it counts */}
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            {FINISHES.map((f, i) => (
-              <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '8px 15px 8px 9px', borderRadius: '11px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
-                <ShapeGlyph shape={SHAPES[2]} color={COLORS[0]} size={30} finish={f.id} gradientId={`attr-${i}`} />
-                <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                  <span style={{ fontSize: '13px', fontWeight: 800, color: '#FAFAFA' }}>{f.label}</span>
-                  <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>{f.hint}</span>
-                </span>
-              </div>
-            ))}
+            {FINISHES.map((f, i) => {
+              const n = finishName(namePack, f.id)
+              return (
+                <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: '9px', padding: '8px 15px 8px 9px', borderRadius: '11px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+                  <ShapeGlyph shape={SHAPES[2]} color={COLORS[0]} size={30} finish={f.id} gradientId={`attr-${i}`} />
+                  <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <bdi style={{ fontSize: '13px', fontWeight: 800, color: '#FAFAFA' }}>{n.text}</bdi>
+                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)' }}>
+                      {n.text === n.english ? f.hint : `${n.english} · ${f.hint}`}
+                    </span>
+                  </span>
+                </div>
+              )
+            })}
           </div>
 
           {/* the full shape vocabulary, so nobody meets a heptagon cold */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '9px', justifyContent: 'center', maxWidth: '540px' }}>
-            {SHAPES.map(sh => (
-              <div key={sh.id} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '5px 11px 5px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
-                <div style={{ width: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <ShapeGlyph shape={sh} color={COLORS[0]} size={18} gradientId={`legend-${sh.id}`} outlineOnly />
+            {SHAPES.map(sh => {
+              const n = shapeName(namePack, sh.id)
+              return (
+                <div key={sh.id} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '5px 11px 5px 8px', borderRadius: '99px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+                  <div style={{ width: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ShapeGlyph shape={sh} color={COLORS[0]} size={18} gradientId={`legend-${sh.id}`} outlineOnly />
+                  </div>
+                  <span style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>
+                    <bdi>{n.text}</bdi>
+                    {/* the English name stays visible so a shape is never guessed at */}
+                    {n.text !== n.english && <span style={{ color: 'rgba(255,255,255,0.3)' }}> · {n.english}</span>}
+                    {sh.sides > 0 && <span style={{ color: 'rgba(255,255,255,0.3)' }}> · {sh.sides}</span>}
+                  </span>
                 </div>
-                <span style={{ fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.6)' }}>
-                  {sh.label}{sh.sides > 0 && <span style={{ color: 'rgba(255,255,255,0.3)' }}> · {sh.sides}</span>}
-                </span>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             {[['#67E8F9', 'Focus'], ['#FCA5A5', 'Reaction'], ['#F9A8D4', 'Pattern']].map(([c, n]) => (
@@ -276,7 +285,7 @@ export function SetupScreen({ onStart }: Props) {
           {voice && voiceSupported && (
             <div style={{ padding: '0 16px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <p style={{ fontSize: '11px', lineHeight: 1.6, color: 'rgba(255,255,255,0.45)' }}>
-                Speak the figure — “matte red triangle”. Colour and shape are enough to aim; add the finish to be exact. The nearest one to the line goes. Say it inside a sentence and
+                Speak the figure — “<bdi>{examples[0].text}</bdi>”. Colour and shape are enough to aim; add the finish to be exact. The nearest one to the line goes. Say it inside a sentence and
                 the rest is ignored, so “hello, red square” works and “hello” on its own does nothing.
                 Name something that is not in the air and it costs −5, same as taking the wrong mark. Tapping keeps working, and what the
                 microphone hears is shown on screen so a mishearing is never a mystery.
@@ -316,38 +325,8 @@ export function SetupScreen({ onStart }: Props) {
           )}
         </motion.div>
 
-        {/* Video upload */}
-        <motion.div variants={animations.slideUp} style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)' }}>
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Video size={13} color="rgba(255,255,255,0.35)" />
-            <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.5)' }}>Background Video (optional)</p>
-            {videoUrl && (
-              <button onClick={() => setVideoUrl(null)} aria-label="Remove video" style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center' }}>
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          {videoUrl ? (
-            <div style={{ position: 'relative', height: '140px', overflow: 'hidden' }}>
-              <video src={videoUrl} autoPlay muted loop playsInline style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 1 }} />
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#34D399' }}>✓ Video ready</span>
-              </div>
-            </div>
-          ) : (
-            <div
-              onDragOver={e => { e.preventDefault(); setDragging(true) }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileRef.current?.click()}
-              style={{ height: '100px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', background: dragging ? 'rgba(14,165,233,0.08)' : 'transparent', transition: 'background 0.15s' }}
-            >
-              <Upload size={18} color="rgba(255,255,255,0.2)" />
-              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.25)' }}>Drop video or click to browse</p>
-            </div>
-          )}
-          <input ref={fileRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
-        </motion.div>
+        {/* Background video */}
+        <VideoSourcePicker value={videoUrl} onChange={setVideoUrl} accent="#0EA5E9" />
 
         <motion.p variants={animations.fadeIn} style={{ textAlign: 'center', fontSize: '11px', color: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', flexWrap: 'wrap' }}>
           <Gauge size={11} /> +10 when shape, colour and finish all match · −5 for anything else · letting one slip past costs nothing

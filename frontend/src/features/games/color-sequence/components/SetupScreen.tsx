@@ -10,6 +10,8 @@ import {
   MIN_LENGTH, MIN_REPS, buildConfig, loadPrefs,
 } from '../types'
 import { StatsPanel } from './StatsPanel'
+import { YouTubeLinkField } from '../../shared/YouTubeLinkField'
+import { parseYouTube } from '../../shared/videoSource'
 import { animations } from '@/styles/animations'
 
 const DIFF_ORDER: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'adaptive', 'custom']
@@ -72,6 +74,7 @@ export function SetupScreen({ onStart, voiceSupported }: Props) {
   const [fullscreen, setFullscreen] = useState(() => document.fullscreenElement !== null)
   const [statsKey, setStatsKey] = useState(0)
   const fileRef = useRef<HTMLInputElement>(null)
+  const ownedBlob = useRef<string | null>(null)
 
   const meta = DIFF_META[difficulty]
   const preview = difficulty === 'custom'
@@ -89,8 +92,17 @@ export function SetupScreen({ onStart, voiceSupported }: Props) {
     }
   }
 
+  /** Only URLs this screen minted may be revoked — never one handed to a game. */
+  function chooseVideo(url: string | null, blob: string | null = null) {
+    if (ownedBlob.current && ownedBlob.current !== url) URL.revokeObjectURL(ownedBlob.current)
+    ownedBlob.current = blob
+    setVideoUrl(url)
+  }
+
   function handleFile(file: File) {
-    if (file.type.startsWith('video/')) setVideoUrl(URL.createObjectURL(file))
+    if (!file.type.startsWith('video/')) return
+    const url = URL.createObjectURL(file)
+    chooseVideo(url, url)
   }
 
   function start() {
@@ -266,8 +278,10 @@ export function SetupScreen({ onStart, voiceSupported }: Props) {
             <Video size={13} color="rgba(255,255,255,0.35)" />
             {videoUrl ? (
               <>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#34D399' }}>✓ Background video ready</span>
-                <button onClick={() => setVideoUrl(null)} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', display: 'flex' }}><X size={13} /></button>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#34D399' }}>
+                  {parseYouTube(videoUrl) ? '✓ YouTube background ready' : '✓ Background video ready'}
+                </span>
+                <button onClick={() => chooseVideo(null)} aria-label="Remove background video" style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', display: 'flex' }}><X size={13} /></button>
               </>
             ) : (
               <button onClick={() => fileRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.3)', fontSize: '11px' }}>
@@ -276,6 +290,11 @@ export function SetupScreen({ onStart, voiceSupported }: Props) {
             )}
             <input ref={fileRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
           </div>
+        </motion.div>
+
+        {/* YouTube background */}
+        <motion.div variants={animations.slideUp}>
+          <YouTubeLinkField accent="#C026D3" onAccept={link => chooseVideo(link)} />
         </motion.div>
 
         {/* Start */}

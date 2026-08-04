@@ -1,4 +1,7 @@
+import { VideoFrame } from './VideoFrame'
+
 interface Props {
+  /** An uploaded file's `blob:` URL, or a pasted YouTube link. */
   src: string | null
   /**
    * Cover for the UI sitting on top of the footage.
@@ -38,22 +41,7 @@ export function VideoBackdrop({ src, scrim = 'edges' }: Props) {
   return (
     <>
       <style>{LEGIBILITY}</style>
-      <video
-        src={src}
-        className="ng-video-backdrop"
-        autoPlay
-        muted
-        loop
-        playsInline
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center center',
-        }}
-      />
+      <VideoFrame src={src} className="ng-video-backdrop" />
       {scrim === 'edges' && (
         <div
           style={{

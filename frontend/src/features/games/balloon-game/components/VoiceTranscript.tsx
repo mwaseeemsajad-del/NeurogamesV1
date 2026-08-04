@@ -91,7 +91,11 @@ export function VoiceTranscript({ listening, transcript, error, rtl, echoes }: P
                 textAlign: rtl ? 'right' : 'left',
               }}
             >
-              {error ?? (transcript || 'Say a colour and a shape…')}
+              {/* the transcript is in the player's language; the prompt and the
+                  error are English chrome, so they keep their own direction */}
+              {transcript && !error
+                ? transcript
+                : <bdi dir="ltr">{error ?? 'Say a colour and a shape…'}</bdi>}
             </span>
           </motion.div>
         )}

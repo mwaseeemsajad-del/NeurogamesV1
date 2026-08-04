@@ -4,7 +4,7 @@ import type { BalloonLanguagePack } from './voiceLanguages'
 import { LANGUAGE_PACKS, PACK_BY_CODE } from './voiceLanguages'
 
 export { LANGUAGE_PACKS, PACK_BY_CODE, packCoverage, sayableShapes } from './voiceLanguages'
-export type { BalloonLanguagePack } from './voiceLanguages'
+export type { BalloonLanguagePack, NamePart } from './voiceLanguages'
 
 export const DEFAULT_VOICE_LANG = 'en-US'
 
